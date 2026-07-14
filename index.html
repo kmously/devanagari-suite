@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hindi · Devanagari Suite</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── shared tokens ── */
+:root {
+  --text-primary:   #1a1a18;
+  --text-secondary: #5f5e5a;
+  --surface-0:      #f1efe8;
+  --surface-1:      #e8e6de;
+  --surface-2:      #ffffff;
+  --border:         rgba(0,0,0,0.12);
+  --border-strong:  rgba(0,0,0,0.22);
+  --radius:         8px;
+  /* words-app extra tokens */
+  --ink:       #1c1b18;
+  --ink-2:     #5a5850;
+  --ink-3:     #9a9890;
+  --page:      #f5f2ea;
+  --card:      #fffef9;
+  --lift:      #edeade;
+  --rule:      rgba(0,0,0,0.13);
+  --rule-md:   rgba(0,0,0,0.22);
+  --saffron:   #c8671a;
+  --saffron-l: #fdf0e5;
+  --green:     #3a7d3e;
+  --green-l:   #e8f5e9;
+  --red:       #b83232;
+  --red-l:     #fdeaea;
+  --r:         7px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-primary:   #e8e6de;
+    --text-secondary: #8a8880;
+    --surface-0:      #1a1918;
+    --surface-1:      #252422;
+    --surface-2:      #2e2c2a;
+    --border:         rgba(255,255,255,0.1);
+    --border-strong:  rgba(255,255,255,0.18);
+    --ink:       #e8e4d8;
+    --ink-2:     #9a9688;
+    --ink-3:     #5a5850;
+    --page:      #18170f;
+    --card:      #22201a;
+    --lift:      #2c2a22;
+    --rule:      rgba(255,255,255,0.10);
+    --rule-md:   rgba(255,255,255,0.18);
+    --saffron:   #e07d30;
+    --saffron-l: #2c1f0f;
+    --green-l:   #0f2010;
+    --red-l:     #240f0f;
+  }
+}
+
+/* ── layout shell ── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* ── mode switcher bar ── */
+.mode-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface-0);
+  border-bottom: 0.5px solid var(--border-strong);
+  padding: 10px 1rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mode-bar-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.mode-btn {
+  font-size: 12px;
+  padding: 5px 14px;
+  border: 0.5px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.mode-btn:hover { background: var(--surface-1); }
+.mode-btn.active {
+  background: var(--text-primary);
+  color: var(--surface-2);
+  border-color: var(--text-primary);
+}
+
+/* ── panel wrappers ── */
+.panel { display: none; }
+.panel.visible { display: block; }
+
+/* ═══════════════════════════════════════════════════════════
+   APP 1  –  Devanagari Flashcards (letters)
+═══════════════════════════════════════════════════════════ */
+#app-letters {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+#app-letters h1 {
+  font-size: 18px; font-weight: 500; margin-bottom: 1.5rem; color: var(--text-primary);
+}
+
+.l-score-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.25rem; gap: 6px;
+}
+.l-score-pill {
+  font-size: 13px; color: var(--text-secondary);
+  background: var(--surface-1); border: 0.5px solid var(--border);
+  border-radius: 999px; padding: 4px 14px; flex: 1; text-align: center;
+}
+.l-score-pill span { font-weight: 500; color: var(--text-primary); }
+
+.l-top-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;
+}
+.l-category-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.l-tab {
+  font-size: 12px; padding: 4px 12px;
+  border: 0.5px solid var(--border-strong); border-radius: 999px;
+  background: transparent; cursor: pointer; color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.l-tab.active { background: var(--text-primary); color: var(--surface-2); border-color: var(--text-primary); }
+
+.l-hint-toggle {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; color: var(--text-secondary);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.l-toggle-track {
+  width: 32px; height: 18px; border-radius: 999px;
+  background: var(--surface-1); border: 0.5px solid var(--border-strong);
+  position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.l-toggle-track.on { background: var(--text-primary); border-color: var(--text-primary); }
+.l-toggle-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--text-secondary); position: absolute;
+  top: 2px; left: 2px; transition: left 0.2s, background 0.2s;
+}
+.l-toggle-track.on .l-toggle-thumb { left: 16px; background: var(--surface-2); }
+
+.l-progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.l-prog-bar { flex: 1; height: 4px; background: var(--surface-1); border-radius: 2px; overflow: hidden; }
+.l-prog-fill { height: 100%; background: var(--text-primary); border-radius: 2px; transition: width 0.3s; }
+.l-prog-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+.l-card-stage {
+  position: relative; background: var(--surface-2); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 2.5rem 2rem; text-align: center; min-height: 220px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem; overflow: hidden;
+}
+.l-deva-char { font-size: 96px; line-height: 1.1; color: var(--text-primary); transition: opacity 0.3s; user-select: none; }
+.l-deva-char.dim { opacity: 0.08; }
+.l-card-label { font-size: 13px; color: var(--text-secondary); margin-top: 8px; letter-spacing: 0.03em; min-height: 20px; }
+
+.l-flash-banner {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--surface-2); border-radius: 12px; transition: opacity 0.4s;
+}
+.l-flash-banner.hidden { opacity: 0; pointer-events: none; }
+.l-flash-banner .l-deva-char { font-size: 96px; }
+.l-flash-hint { font-size: 15px; color: var(--text-secondary); margin-top: 10px; }
+.l-flash-answer { font-size: 20px; font-weight: 500; color: var(--text-primary); margin-top: 6px; min-height: 28px; }
+
+.l-options-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 1rem; }
+@media (orientation: landscape) { .l-options-grid { grid-template-columns: repeat(9, 1fr); } }
+
+.l-opt-btn {
+  padding: 10px 4px; font-size: 13px;
+  background: var(--surface-2); border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius); cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  color: var(--text-primary); line-height: 1.3; font-family: inherit;
+  text-align: center; letter-spacing: 0.01em; width: 100%;
+}
+.l-opt-btn:hover:not(:disabled) { background: var(--surface-1); }
+.l-opt-btn.correct { background: #EAF3DE; border-color: #639922; color: #3B6D11; font-weight: 600; }
+.l-opt-btn.wrong   { background: #FCEBEB; border-color: #E24B4A; color: #A32D2D; }
+.l-opt-btn.dim-out { opacity: 0.3; }
+.l-opt-btn:disabled { cursor: default; }
+
+.l-feedback { font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 22px; margin-bottom: 0.5rem; }
+.l-feedback.good { color: #3B6D11; }
+.l-feedback.bad  { color: #A32D2D; }
+
+#l-next-btn {
+  display: block; width: 100%; padding: 11px; font-size: 15px;
+  border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+  background: transparent; cursor: pointer; color: var(--text-primary);
+  transition: all 0.15s; font-family: inherit;
+}
+#l-next-btn:hover { background: var(--surface-1); }
+
+.l-end-screen { text-align: center; padding: 2rem; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; }
+.l-end-screen h2 { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+.l-end-screen p  { color: var(--text-secondary); font-size: 14px; margin-bottom: 1.5rem; }
+.l-end-big { font-size: 48px; margin: 1rem 0; }
+#l-restart-btn {
+  padding: 10px 28px; font-size: 14px;
+  border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+  background: transparent; cursor: pointer; color: var(--text-primary);
+  transition: all 0.15s; font-family: inherit;
+}
+#l-restart-btn:hover { background: var(--surface-1); }
+
+/* ═══════════════════════════════════════════════════════════
+   APP 2  –  Devanagari Conjuncts
+═══════════════════════════════════════════════════════════ */
+#app-conjuncts {
+  width: 100%; max-width: 560px; margin: 0 auto; padding: 2rem 1rem;
+}
+#app-conjuncts h1 { font-size: 18px; font-weight: 500; margin-bottom: 1.5rem; color: var(--text-primary); }
+
+.c-score-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; gap: 6px; }
+.c-score-pill {
+  font-size: 13px; color: var(--text-secondary);
+  background: var(--surface-1); border: 0.5px solid var(--border);
+  border-radius: 999px; padding: 4px 14px; flex: 1; text-align: center;
+}
+.c-score-pill span { font-weight: 500; color: var(--text-primary); }
+
+.c-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+.c-category-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.c-tab {
+  font-size: 11px; padding: 4px 10px;
+  border: 0.5px solid var(--border-strong); border-radius: 999px;
+  background: transparent; cursor: pointer; color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.c-tab.active { background: var(--text-primary); color: var(--surface-2); border-color: var(--text-primary); }
+
+.c-hint-toggle {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; color: var(--text-secondary);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.c-toggle-track {
+  width: 32px; height: 18px; border-radius: 999px;
+  background: var(--surface-1); border: 0.5px solid var(--border-strong);
+  position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.c-toggle-track.on { background: var(--text-primary); border-color: var(--text-primary); }
+.c-toggle-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--text-secondary); position: absolute;
+  top: 2px; left: 2px; transition: left 0.2s, background 0.2s;
+}
+.c-toggle-track.on .c-toggle-thumb { left: 16px; background: var(--surface-2); }
+
+.c-progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.c-prog-bar { flex: 1; height: 4px; background: var(--surface-1); border-radius: 2px; overflow: hidden; }
+.c-prog-fill { height: 100%; background: var(--text-primary); border-radius: 2px; transition: width 0.3s; }
+.c-prog-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+.c-card-stage {
+  position: relative; background: var(--surface-2); border: 0.5px solid var(--border);
+  border-radius: 12px; padding: 2.5rem 2rem; text-align: center; min-height: 220px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem; overflow: hidden;
+}
+.c-deva-char {
+  font-size: 96px; line-height: 1.15; color: var(--text-primary);
+  transition: opacity 0.3s; user-select: none;
+  font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Mangal", serif;
+}
+.c-deva-char.dim { opacity: 0.08; }
+
+.c-breakdown {
+  margin-top: 12px; font-size: 13px; color: var(--text-secondary);
+  background: var(--surface-1); border-radius: var(--radius);
+  padding: 6px 14px; min-height: 0; opacity: 0;
+  transition: opacity 0.25s; line-height: 1.6;
+}
+.c-breakdown.show { opacity: 1; }
+.c-breakdown .c-deva-parts {
+  font-size: 22px; color: var(--text-primary);
+  font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Mangal", serif;
+  display: block; margin-bottom: 2px;
+}
+
+.c-card-label { font-size: 13px; color: var(--text-secondary); margin-top: 8px; letter-spacing: 0.03em; min-height: 20px; }
+
+.c-flash-banner {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: var(--surface-2); border-radius: 12px; transition: opacity 0.4s;
+}
+.c-flash-banner.hidden { opacity: 0; pointer-events: none; }
+.c-flash-banner .c-deva-char { font-size: 96px; }
+.c-flash-hint { font-size: 15px; color: var(--text-secondary); margin-top: 10px; }
+.c-flash-answer { font-size: 20px; font-weight: 500; color: var(--text-primary); margin-top: 6px; min-height: 28px; }
+
+.c-options-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 1rem; justify-content: center; }
+.c-opt-btn {
+  padding: 8px 6px; font-size: 11.5px;
+  background: var(--surface-2); border: 0.5px solid var(--border-strong);
+  border-radius: var(--radius); cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  color: var(--text-primary); line-height: 1.3; font-family: inherit;
+  text-align: center; letter-spacing: 0.01em; min-width: 44px; flex: 0 0 auto;
+}
+.c-opt-btn:hover:not(:disabled) { background: var(--surface-1); }
+.c-opt-btn.correct { background: #EAF3DE; border-color: #639922; color: #3B6D11; font-weight: 600; }
+.c-opt-btn.wrong   { background: #FCEBEB; border-color: #E24B4A; color: #A32D2D; }
+.c-opt-btn.dim-out { opacity: 0.28; }
+.c-opt-btn:disabled { cursor: default; }
+
+.c-feedback { font-size: 14px; color: var(--text-secondary); text-align: center; min-height: 22px; margin-bottom: 0.5rem; }
+.c-feedback.good { color: #3B6D11; }
+.c-feedback.bad  { color: #A32D2D; }
+
+#c-next-btn {
+  display: block; width: 100%; padding: 11px; font-size: 15px;
+  border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+  background: transparent; cursor: pointer; color: var(--text-primary);
+  transition: all 0.15s; font-family: inherit;
+}
+#c-next-btn:hover { background: var(--surface-1); }
+
+.c-end-screen { text-align: center; padding: 2rem; background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; }
+.c-end-screen h2 { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+.c-end-screen p  { color: var(--text-secondary); font-size: 14px; margin-bottom: 1.5rem; }
+.c-end-big { font-size: 48px; margin: 1rem 0; }
+#c-restart-btn {
+  padding: 10px 28px; font-size: 14px;
+  border: 0.5px solid var(--border-strong); border-radius: var(--radius);
+  background: transparent; cursor: pointer; color: var(--text-primary);
+  transition: all 0.15s; font-family: inherit;
+}
+#c-restart-btn:hover { background: var(--surface-1); }
+
+/* ═══════════════════════════════════════════════════════════
+   APP 3  –  Hindi Word Flashcards
+═══════════════════════════════════════════════════════════ */
+#app-words {
+  max-width: 560px; margin: 0 auto; padding: 2rem 1rem 3rem;
+}
+
+.w-hd { margin-bottom: 1.75rem; }
+.w-hd h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.w-hd p  { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+.w-saffron { color: var(--saffron); }
+
+.w-score-bar { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.w-pill {
+  flex: 1; font-size: 12px; color: var(--ink-2);
+  background: var(--card); border: 0.5px solid var(--rule-md);
+  border-radius: 999px; padding: 5px 10px; text-align: center;
+}
+.w-pill b { color: var(--ink); font-weight: 600; }
+
+.w-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+.w-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.w-tab {
+  font-size: 11px; padding: 4px 11px;
+  border: 0.5px solid var(--rule-md); border-radius: 999px;
+  background: transparent; cursor: pointer; color: var(--ink-2);
+  transition: all 0.15s;
+}
+.w-tab.active { background: var(--ink); color: var(--page); border-color: var(--ink); }
+
+.w-toggles { display: flex; gap: 10px; }
+.w-tog-label { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-2); cursor: pointer; user-select: none; white-space: nowrap; }
+.w-tog-track {
+  width: 30px; height: 17px; border-radius: 999px;
+  background: var(--lift); border: 0.5px solid var(--rule-md);
+  position: relative; transition: background 0.2s; flex-shrink: 0;
+}
+.w-tog-track.on { background: var(--ink); border-color: var(--ink); }
+.w-tog-thumb {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--ink-3); position: absolute; top: 2px; left: 2px;
+  transition: left 0.18s, background 0.18s;
+}
+.w-tog-track.on .w-tog-thumb { left: 15px; background: var(--page); }
+
+.w-progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.w-prog-bar { flex: 1; height: 3px; background: var(--lift); border-radius: 2px; overflow: hidden; }
+.w-prog-fill { height: 100%; background: var(--saffron); border-radius: 2px; transition: width 0.3s; }
+.w-prog-txt { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+
+.w-stage {
+  position: relative;
+  background: var(--card); border: 0.5px solid var(--rule);
+  border-radius: 12px; padding: 2.5rem 2rem 2rem;
+  text-align: center; min-height: 200px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.w-flash {
+  position: absolute; inset: 0; border-radius: 12px;
+  background: var(--card);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; transition: opacity 0.35s;
+}
+.w-flash.gone { opacity: 0; pointer-events: none; }
+.w-flash-word { font-size: 52px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+.w-flash-iast { font-size: 18px; color: var(--ink-2); font-style: italic; min-height: 26px; }
+.w-flash-sub  { font-size: 12px; color: var(--ink-3); }
+
+.w-quiz-word { font-size: 52px; font-weight: 600; color: var(--ink); line-height: 1.1; transition: opacity 0.25s; }
+.w-quiz-word.dim { opacity: 0.07; }
+.w-quiz-sub  { font-size: 13px; color: var(--ink-2); margin-top: 8px; min-height: 20px; }
+
+.w-meaning-ribbon {
+  margin-top: 14px; font-size: 13px; color: var(--ink-2);
+  background: var(--saffron-l); border: 0.5px solid rgba(200,103,26,0.25);
+  border-radius: var(--r); padding: 8px 14px; max-width: 340px;
+  line-height: 1.5; opacity: 0; transition: opacity 0.3s;
+}
+.w-meaning-ribbon.show { opacity: 1; }
+.w-meaning-ribbon b { color: var(--saffron); font-weight: 600; }
+
+.w-options { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 0.9rem; }
+.w-opt {
+  padding: 11px 8px; font-size: 13px; text-align: center;
+  background: var(--card); border: 0.5px solid var(--rule-md);
+  border-radius: var(--r); cursor: pointer;
+  color: var(--ink); line-height: 1.35;
+  transition: background 0.12s, border-color 0.12s;
+  font-family: inherit;
+}
+.w-opt:hover:not(:disabled) { background: var(--lift); }
+.w-opt.correct { background: var(--green-l); border-color: var(--green); color: var(--green); font-weight: 500; }
+.w-opt.wrong   { background: var(--red-l);   border-color: var(--red);   color: var(--red); }
+.w-opt:disabled { cursor: default; }
+
+.w-feedback { font-size: 13px; color: var(--ink-2); text-align: center; min-height: 20px; margin-bottom: 8px; }
+.w-feedback.ok  { color: var(--green); }
+.w-feedback.bad { color: var(--red); }
+
+#w-next-btn {
+  display: block; width: 100%; padding: 10px;
+  font-size: 14px; border: 0.5px solid var(--rule-md);
+  border-radius: var(--r); background: transparent;
+  cursor: pointer; color: var(--ink);
+  transition: background 0.15s; font-family: inherit;
+}
+#w-next-btn:hover { background: var(--lift); }
+
+.w-end {
+  text-align: center; padding: 2.5rem 2rem;
+  background: var(--card); border: 0.5px solid var(--rule);
+  border-radius: 12px;
+}
+.w-end-emoji { font-size: 52px; margin-bottom: 0.75rem; }
+.w-end h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.w-end p  { font-size: 13px; color: var(--ink-2); margin-bottom: 1.5rem; }
+#w-restart-btn {
+  padding: 9px 26px; font-size: 13px;
+  border: 0.5px solid var(--rule-md); border-radius: var(--r);
+  background: transparent; cursor: pointer; color: var(--ink);
+  transition: background 0.15s; font-family: inherit;
+}
+#w-restart-btn:hover { background: var(--lift); }
+
+/* ═══════════════════════════════════════════════════════════
+   APP 4  –  Sentences (Hindi & Sanskrit) — IAST reveal
+═══════════════════════════════════════════════════════════ */
+#app-sentences {
+  max-width: 620px; margin: 0 auto; padding: 2rem 1rem 3rem;
+}
+
+.s-hd { margin-bottom: 1.5rem; }
+.s-hd h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.s-hd p  { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+.s-saffron { color: var(--saffron); }
+
+.s-controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.s-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+.s-tab {
+  font-size: 11px; padding: 4px 11px;
+  border: 0.5px solid var(--rule-md); border-radius: 999px;
+  background: transparent; cursor: pointer; color: var(--ink-2);
+  transition: all 0.15s; font-family: inherit; white-space: nowrap;
+}
+.s-tab.active { background: var(--ink); color: var(--page); border-color: var(--ink); }
+
+.s-lang-filter { display: flex; gap: 6px; }
+.s-lang-btn {
+  font-size: 12px; padding: 5px 14px;
+  border: 0.5px solid var(--rule-md); border-radius: 999px;
+  background: transparent; cursor: pointer; color: var(--ink-2);
+  transition: all 0.15s; font-family: inherit;
+}
+.s-lang-btn.active-hindi    { background: var(--green-l); border-color: var(--green); color: var(--green); }
+.s-lang-btn.active-sanskrit { background: var(--saffron-l); border-color: var(--saffron); color: var(--saffron); }
+.s-lang-btn.active-all      { background: var(--ink); color: var(--page); border-color: var(--ink); }
+
+.s-progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; }
+.s-prog-bar { flex: 1; height: 3px; background: var(--lift); border-radius: 2px; overflow: hidden; }
+.s-prog-fill { height: 100%; background: var(--saffron); border-radius: 2px; transition: width 0.3s; }
+.s-prog-txt { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+
+.s-card {
+  position: relative;
+  background: var(--card); border: 0.5px solid var(--rule);
+  border-radius: 12px; padding: 1.75rem 1.75rem 1.5rem;
+  text-align: center; min-height: 240px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.s-card-top { display: flex; gap: 6px; align-items: center; margin-bottom: 1rem; }
+.s-lang-badge {
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px;
+}
+.s-lang-badge.hindi    { background: var(--green-l);   color: var(--green); }
+.s-lang-badge.sanskrit { background: var(--saffron-l); color: var(--saffron); }
+.s-cat-badge {
+  font-size: 10.5px; color: var(--ink-3);
+  background: var(--lift); border-radius: 999px; padding: 3px 10px;
+}
+
+.s-deva {
+  font-size: 30px; line-height: 1.55; color: var(--ink); font-weight: 500;
+  max-width: 460px; margin-bottom: 1.1rem; word-break: keep-all;
+}
+
+.s-iast-btn {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+  padding: 7px 20px; border-radius: 999px;
+  border: 0.5px solid var(--saffron); background: var(--saffron-l); color: var(--saffron);
+  cursor: pointer; transition: all 0.15s; font-family: inherit; margin-bottom: 0.4rem;
+}
+.s-iast-btn:hover { background: var(--saffron); color: #fff; }
+.s-iast-btn.revealed { background: var(--saffron); color: #fff; }
+
+.s-iast-reveal {
+  font-size: 16px; font-style: italic; color: var(--ink-2);
+  min-height: 24px; margin-bottom: 0.6rem; opacity: 0; transition: opacity 0.3s;
+}
+.s-iast-reveal.show { opacity: 1; }
+
+.s-meaning {
+  font-size: 14px; color: var(--ink-2); line-height: 1.5;
+  max-width: 420px; padding-top: 0.6rem; border-top: 0.5px solid var(--rule);
+}
+.s-meaning b { color: var(--ink); font-weight: 600; }
+
+.s-nav { display: flex; gap: 8px; }
+.s-nav-btn {
+  flex: 1; padding: 10px; font-size: 13px;
+  border: 0.5px solid var(--rule-md); border-radius: var(--r);
+  background: transparent; cursor: pointer; color: var(--ink);
+  transition: background 0.15s; font-family: inherit;
+}
+.s-nav-btn:hover { background: var(--lift); }
+</style>
+</head>
+<body>
+
+<!-- ── mode switcher ── -->
+<div class="mode-bar">
+  <span class="mode-bar-label">Mode</span>
+  <button class="mode-btn active" onclick="switchMode('letters')" id="btn-letters">Script · Letters</button>
+  <button class="mode-btn" onclick="switchMode('conjuncts')" id="btn-conjuncts">Script · Conjuncts</button>
+  <button class="mode-btn" onclick="switchMode('words')" id="btn-words">Hindi Words</button>
+  <button class="mode-btn" onclick="switchMode('sentences')" id="btn-sentences">Sentences</button>
+</div>
+
+<!-- ══════════════════════ PANEL 1 – LETTERS ══════════════════════ -->
+<div class="panel visible" id="panel-letters">
+<div id="app-letters">
+  <h1>Devanagari flashcards</h1>
+
+  <div class="l-score-bar">
+    <div class="l-score-pill">Correct: <span id="l-correct-count">0</span></div>
+    <div class="l-score-pill">Streak: <span id="l-streak-count">0</span></div>
+    <div class="l-score-pill">Total: <span id="l-total-count">0</span></div>
+  </div>
+
+  <div class="l-top-row">
+    <div class="l-category-tabs" id="l-cat-tabs"></div>
+    <label class="l-hint-toggle" aria-label="Show IAST hint">
+      <div class="l-toggle-track on" id="l-toggle-track"><div class="l-toggle-thumb"></div></div>
+      IAST hint
+    </label>
+  </div>
+
+  <div class="l-progress-row">
+    <div class="l-prog-bar"><div class="l-prog-fill" id="l-prog-fill" style="width:0%"></div></div>
+    <div class="l-prog-label" id="l-prog-label">0 / 0</div>
+  </div>
+
+  <div class="l-card-stage" id="l-card-stage">
+    <div class="l-flash-banner" id="l-flash-banner">
+      <div class="l-deva-char" id="l-flash-char">—</div>
+      <div class="l-flash-hint" id="l-flash-hint">Memorise this…</div>
+      <div class="l-flash-answer" id="l-flash-answer"></div>
+    </div>
+    <div class="l-deva-char dim" id="l-quiz-char">—</div>
+    <div class="l-card-label" id="l-card-label">Get ready</div>
+  </div>
+
+  <div class="l-options-grid" id="l-options-grid"></div>
+  <div class="l-feedback" id="l-feedback"></div>
+  <button id="l-next-btn" style="display:none" onclick="lNextQuestion()">Next →</button>
+  <div class="l-end-screen" id="l-end-screen" style="display:none"></div>
+</div>
+</div>
+
+<!-- ══════════════════════ PANEL 2 – CONJUNCTS ══════════════════════ -->
+<div class="panel" id="panel-conjuncts">
+<div id="app-conjuncts">
+  <h1>Devanagari · Conjunct consonants</h1>
+
+  <div class="c-score-bar">
+    <div class="c-score-pill">Correct: <span id="c-correct-count">0</span></div>
+    <div class="c-score-pill">Streak: <span id="c-streak-count">0</span></div>
+    <div class="c-score-pill">Total: <span id="c-total-count">0</span></div>
+  </div>
+
+  <div class="c-top-row">
+    <div class="c-category-tabs" id="c-cat-tabs"></div>
+    <label class="c-hint-toggle" aria-label="Show romanisation hint">
+      <div class="c-toggle-track on" id="c-toggle-track"><div class="c-toggle-thumb"></div></div>
+      hint
+    </label>
+  </div>
+
+  <div class="c-progress-row">
+    <div class="c-prog-bar"><div class="c-prog-fill" id="c-prog-fill" style="width:0%"></div></div>
+    <div class="c-prog-label" id="c-prog-label">0 / 0</div>
+  </div>
+
+  <div class="c-card-stage" id="c-card-stage">
+    <div class="c-flash-banner" id="c-flash-banner">
+      <div class="c-deva-char" id="c-flash-char">—</div>
+      <div class="c-flash-hint" id="c-flash-hint">Memorise this…</div>
+      <div class="c-flash-answer" id="c-flash-answer"></div>
+    </div>
+    <div class="c-deva-char dim" id="c-quiz-char">—</div>
+    <div class="c-breakdown" id="c-breakdown"></div>
+    <div class="c-card-label" id="c-card-label">Get ready</div>
+  </div>
+
+  <div class="c-options-grid" id="c-options-grid"></div>
+  <div class="c-feedback" id="c-feedback"></div>
+  <button id="c-next-btn" style="display:none" onclick="cNextQuestion()">Next →</button>
+  <div class="c-end-screen" id="c-end-screen" style="display:none"></div>
+</div>
+</div>
+
+<!-- ══════════════════════ PANEL 3 – WORDS ══════════════════════ -->
+<div class="panel" id="panel-words">
+<div id="app-words">
+  <div class="w-hd">
+    <h1>Hindi <span class="w-saffron">·</span> Word Flashcards</h1>
+    <p>300 common Hindi &amp; Sanskrit words — read the script, pick the meaning</p>
+  </div>
+
+  <div class="w-score-bar">
+    <div class="w-pill">✓ <b id="w-sc-correct">0</b></div>
+    <div class="w-pill">🔥 <b id="w-sc-streak">0</b></div>
+    <div class="w-pill">∑ <b id="w-sc-total">0</b></div>
+  </div>
+
+  <div class="w-controls">
+    <div class="w-tabs" id="w-cat-tabs"></div>
+    <div class="w-toggles">
+      <label class="w-tog-label">
+        <div class="w-tog-track on" id="w-tog-iast"><div class="w-tog-thumb"></div></div>
+        IAST hint
+      </label>
+      <label class="w-tog-label">
+        <div class="w-tog-track on" id="w-tog-meaning"><div class="w-tog-thumb"></div></div>
+        Meaning
+      </label>
+    </div>
+  </div>
+
+  <div class="w-progress-row">
+    <div class="w-prog-bar"><div class="w-prog-fill" id="w-prog-fill" style="width:0%"></div></div>
+    <div class="w-prog-txt" id="w-prog-txt">0 / 0</div>
+  </div>
+
+  <div class="w-stage" id="w-stage">
+    <div class="w-flash" id="w-flash">
+      <div class="w-flash-word" id="w-fl-word">—</div>
+      <div class="w-flash-iast" id="w-fl-iast"></div>
+      <div class="w-flash-sub" id="w-fl-sub">Memorise this…</div>
+    </div>
+    <div class="w-quiz-word dim" id="w-quiz-word">—</div>
+    <div class="w-quiz-sub" id="w-quiz-sub"></div>
+    <div class="w-meaning-ribbon" id="w-meaning-ribbon"></div>
+  </div>
+
+  <div class="w-options" id="w-options"></div>
+  <div class="w-feedback" id="w-feedback"></div>
+  <button id="w-next-btn" style="display:none" onclick="wNext()">Next →</button>
+  <div id="w-end" style="display:none"></div>
+</div>
+</div>
+
+<!-- ══════════════════════ PANEL 4 – SENTENCES ══════════════════════ -->
+<div class="panel" id="panel-sentences">
+<div id="app-sentences">
+  <div class="s-hd">
+    <h1>Hindi &amp; Sanskrit <span class="s-saffron">·</span> Sentences</h1>
+    <p>110+ everyday phrases and classical lines — tap IAST to reveal the pronunciation</p>
+  </div>
+
+  <div class="s-controls">
+    <div class="s-tabs" id="s-cat-tabs"></div>
+    <div class="s-lang-filter" id="s-lang-filter">
+      <button class="s-lang-btn active-all" data-lang="all">All</button>
+      <button class="s-lang-btn" data-lang="hindi">Hindi</button>
+      <button class="s-lang-btn" data-lang="sanskrit">Sanskrit</button>
+    </div>
+  </div>
+
+  <div class="s-progress-row">
+    <div class="s-prog-bar"><div class="s-prog-fill" id="s-prog-fill" style="width:0%"></div></div>
+    <div class="s-prog-txt" id="s-prog-txt">0 / 0</div>
+  </div>
+
+  <div class="s-card" id="s-card">
+    <div class="s-card-top">
+      <span class="s-lang-badge" id="s-lang-badge">—</span>
+      <span class="s-cat-badge" id="s-cat-badge">—</span>
+    </div>
+    <div class="s-deva" id="s-deva">—</div>
+    <button class="s-iast-btn" id="s-iast-btn" onclick="sRevealIAST()">IAST</button>
+    <div class="s-iast-reveal" id="s-iast-reveal"></div>
+    <div class="s-meaning" id="s-meaning"></div>
+  </div>
+
+  <div class="s-nav">
+    <button class="s-nav-btn" id="s-prev-btn" onclick="sPrev()">← Prev</button>
+    <button class="s-nav-btn" id="s-shuffle-btn" onclick="sShuffleDeck()">🔀 Shuffle</button>
+    <button class="s-nav-btn" id="s-next-btn" onclick="sNext()">Next →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODE SWITCHER
+══════════════════════════════════════════════════════════════ -->
+<script>
+const MODES = ['letters', 'conjuncts', 'words', 'sentences'];
+let currentMode = 'letters';
+
+function switchMode(mode) {
+  currentMode = mode;
+  MODES.forEach(m => {
+    document.getElementById('panel-' + m).classList.toggle('visible', m === mode);
+    document.getElementById('btn-' + m).classList.toggle('active', m === mode);
+  });
+}
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     APP 1 SCRIPT – LETTERS
+══════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+const LETTERS = {
+  vowels: [
+    {char:'अ',rom:'a'},{char:'आ',rom:'ā'},{char:'इ',rom:'i'},{char:'ई',rom:'ī'},
+    {char:'उ',rom:'u'},{char:'ऊ',rom:'ū'},{char:'ए',rom:'e'},{char:'ऐ',rom:'ai'},
+    {char:'ओ',rom:'o'},{char:'औ',rom:'au'},{char:'ऋ',rom:'ṛ'},{char:'अं',rom:'aṃ'},
+  ],
+  consonants_ka: [
+    {char:'क',rom:'ka'},{char:'ख',rom:'kha'},{char:'ग',rom:'ga'},{char:'घ',rom:'gha'},{char:'ङ',rom:'ṅa'},
+    {char:'च',rom:'ca'},{char:'छ',rom:'cha'},{char:'ज',rom:'ja'},{char:'झ',rom:'jha'},{char:'ञ',rom:'ña'},
+  ],
+  consonants_ta: [
+    {char:'ट',rom:'ṭa'},{char:'ठ',rom:'ṭha'},{char:'ड',rom:'ḍa'},{char:'ढ',rom:'ḍha'},{char:'ण',rom:'ṇa'},
+    {char:'त',rom:'ta'},{char:'थ',rom:'tha'},{char:'द',rom:'da'},{char:'ध',rom:'dha'},{char:'न',rom:'na'},
+  ],
+  consonants_pa: [
+    {char:'प',rom:'pa'},{char:'फ',rom:'pha'},{char:'ब',rom:'ba'},{char:'भ',rom:'bha'},{char:'म',rom:'ma'},
+    {char:'य',rom:'ya'},{char:'र',rom:'ra'},{char:'ल',rom:'la'},{char:'व',rom:'va'},
+    {char:'श',rom:'śa'},{char:'ष',rom:'ṣa'},{char:'स',rom:'sa'},{char:'ह',rom:'ha'},
+  ]
+};
+
+const CAT_LABELS = {
+  vowels: 'Vowels',
+  consonants_ka: 'ka–ña',
+  consonants_ta: 'ṭa–na',
+  consonants_pa: 'pa–ha',
+};
+
+let lActiveCats = ['vowels'];
+let lShowHint = true;
+let lQueue = [], lIdx = 0, lCurrent = null;
+let lCorrect = 0, lStreak = 0, lTotal = 0;
+let lAnswered = false, lFlashTimeout = null;
+
+document.querySelector('.l-hint-toggle').addEventListener('click', () => {
+  lShowHint = !lShowHint;
+  document.getElementById('l-toggle-track').classList.toggle('on', lShowHint);
+});
+
+function lGetPool() {
+  let pool = [];
+  for (const cat of lActiveCats) pool = pool.concat(LETTERS[cat]);
+  return pool;
+}
+
+function lShuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function lBuildQueue() { lQueue = lShuffle(lGetPool()); lIdx = 0; }
+
+function lBuildTabs() {
+  const tabs = document.getElementById('l-cat-tabs');
+  tabs.innerHTML = '';
+  for (const [key, label] of Object.entries(CAT_LABELS)) {
+    const btn = document.createElement('button');
+    btn.className = 'l-tab' + (lActiveCats.includes(key) ? ' active' : '');
+    btn.textContent = label;
+    btn.onclick = () => lToggleCat(key);
+    tabs.appendChild(btn);
+  }
+}
+
+function lToggleCat(key) {
+  if (lActiveCats.includes(key)) {
+    if (lActiveCats.length === 1) return;
+    lActiveCats = lActiveCats.filter(k => k !== key);
+  } else {
+    lActiveCats.push(key);
+  }
+  lBuildTabs();
+  lCorrect = 0; lStreak = 0; lTotal = 0;
+  lUpdateScores();
+  lBuildQueue();
+  lShowQuestion();
+}
+
+function lUpdateScores() {
+  document.getElementById('l-correct-count').textContent = lCorrect;
+  document.getElementById('l-streak-count').textContent  = lStreak;
+  document.getElementById('l-total-count').textContent   = lTotal;
+}
+
+function lShowQuestion() {
+  document.getElementById('l-end-screen').style.display = 'none';
+  document.getElementById('l-card-stage').style.display = '';
+  document.getElementById('l-options-grid').style.display = '';
+  if (lIdx >= lQueue.length) { lShowEnd(); return; }
+
+  lCurrent = lQueue[lIdx];
+  lAnswered = false;
+
+  const prog = lIdx / lQueue.length;
+  document.getElementById('l-prog-fill').style.width = (prog * 100) + '%';
+  document.getElementById('l-prog-label').textContent = lIdx + ' / ' + lQueue.length;
+  document.getElementById('l-feedback').textContent = '';
+  document.getElementById('l-feedback').className = 'l-feedback';
+  document.getElementById('l-next-btn').style.display = 'none';
+
+  const flashBanner = document.getElementById('l-flash-banner');
+  flashBanner.classList.remove('hidden');
+  document.getElementById('l-flash-char').textContent = lCurrent.char;
+  document.getElementById('l-flash-hint').textContent = 'Memorise this…';
+  document.getElementById('l-flash-answer').textContent = '';
+
+  const quizChar = document.getElementById('l-quiz-char');
+  quizChar.textContent = lCurrent.char;
+  quizChar.classList.add('dim');
+  document.getElementById('l-card-label').textContent = '';
+  document.getElementById('l-options-grid').innerHTML = '';
+
+  clearTimeout(lFlashTimeout);
+
+  if (lShowHint) {
+    lFlashTimeout = setTimeout(() => {
+      document.getElementById('l-flash-answer').textContent = lCurrent.rom;
+      lFlashTimeout = setTimeout(() => {
+        flashBanner.classList.add('hidden');
+        quizChar.classList.remove('dim');
+        document.getElementById('l-card-label').textContent = 'Which letter is this?';
+        lShowOptions();
+      }, 1200);
+    }, 900);
+  } else {
+    lFlashTimeout = setTimeout(() => {
+      flashBanner.classList.add('hidden');
+      quizChar.classList.remove('dim');
+      document.getElementById('l-card-label').textContent = 'Which letter is this?';
+      lShowOptions();
+    }, 700);
+  }
+}
+
+const ALL_IAST = [
+  'a','ā','i','ī','u','ū','e','ai','o','au','ṛ','aṃ',
+  'ka','kha','ga','gha','ṅa',
+  'ca','cha','ja','jha','ña',
+  'ṭa','ṭha','ḍa','ḍha','ṇa',
+  'ta','tha','da','dha','na',
+  'pa','pha','ba','bha','ma',
+  'ya','ra','la','va',
+  'śa','ṣa','sa','ha'
+];
+
+function lShowOptions() {
+  const grid = document.getElementById('l-options-grid');
+  grid.innerHTML = '';
+  for (const rom of ALL_IAST) {
+    const btn = document.createElement('button');
+    btn.className = 'l-opt-btn';
+    btn.textContent = rom;
+    btn.dataset.rom = rom;
+    btn.onclick = () => lHandleAnswer(btn, rom === lCurrent.rom);
+    grid.appendChild(btn);
+  }
+}
+
+function lHandleAnswer(btn, isCorrect) {
+  if (lAnswered) return;
+  lAnswered = true;
+  lTotal++;
+  document.getElementById('l-options-grid').querySelectorAll('.l-opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.rom === lCurrent.rom) b.classList.add('correct');
+    else if (b === btn && !isCorrect) b.classList.add('wrong');
+    else b.classList.add('dim-out');
+  });
+  const fb = document.getElementById('l-feedback');
+  if (isCorrect) {
+    lCorrect++; lStreak++;
+    fb.textContent = lStreak > 2 ? '🔥 Streak of ' + lStreak + '!' : 'Correct!';
+    fb.className = 'l-feedback good';
+  } else {
+    lStreak = 0;
+    fb.textContent = "Not quite — it's " + lCurrent.rom;
+    fb.className = 'l-feedback bad';
+  }
+  lUpdateScores();
+  document.getElementById('l-next-btn').style.display = 'block';
+}
+
+window.lNextQuestion = function() {
+  lIdx++;
+  if (lIdx >= lQueue.length) {
+    document.getElementById('l-prog-fill').style.width = '100%';
+    document.getElementById('l-prog-label').textContent = lQueue.length + ' / ' + lQueue.length;
+    lShowEnd();
+  } else {
+    lShowQuestion();
+  }
+};
+
+function lShowEnd() {
+  document.getElementById('l-card-stage').style.display = 'none';
+  document.getElementById('l-options-grid').style.display = 'none';
+  document.getElementById('l-next-btn').style.display = 'none';
+  document.getElementById('l-feedback').textContent = '';
+  const pct = Math.round((lCorrect / lTotal) * 100) || 0;
+  const emoji = pct >= 90 ? '🌟' : pct >= 70 ? '👍' : pct >= 50 ? '🙂' : '📚';
+  const end = document.getElementById('l-end-screen');
+  end.style.display = 'block';
+  end.innerHTML = `
+    <div class="l-end-big">${emoji}</div>
+    <h2>Round complete</h2>
+    <p>${lCorrect} / ${lTotal} correct (${pct}%)</p>
+    <button id="l-restart-btn" onclick="lRestartRound()">Play again</button>
+  `;
+}
+
+window.lRestartRound = function() {
+  lCorrect = 0; lStreak = 0; lTotal = 0;
+  lUpdateScores();
+  lBuildQueue();
+  lShowQuestion();
+};
+
+lBuildTabs();
+lBuildQueue();
+lShowQuestion();
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     APP 2 SCRIPT – CONJUNCTS
+══════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+const CONJUNCTS = [
+  { g:'क्क',  r:'k·ka',   p:'क + क',  c:'velar' },
+  { g:'क्त',  r:'k·ta',   p:'क + त',  c:'velar' },
+  { g:'क्न',  r:'k·na',   p:'क + न',  c:'velar' },
+  { g:'क्म',  r:'k·ma',   p:'क + म',  c:'velar' },
+  { g:'क्य',  r:'k·ya',   p:'क + य',  c:'velar' },
+  { g:'क्र',  r:'k·ra',   p:'क + र',  c:'velar' },
+  { g:'क्ल',  r:'k·la',   p:'क + ल',  c:'velar' },
+  { g:'क्व',  r:'k·va',   p:'क + व',  c:'velar' },
+  { g:'क्ष',  r:'k·ṣa',   p:'क + ष',  c:'velar' },
+  { g:'क्स',  r:'k·sa',   p:'क + स',  c:'velar' },
+  { g:'ख्य',  r:'kh·ya',  p:'ख + य',  c:'velar' },
+  { g:'ख्र',  r:'kh·ra',  p:'ख + र',  c:'velar' },
+  { g:'ग्द',  r:'g·da',   p:'ग + द',  c:'velar' },
+  { g:'ग्ध',  r:'g·dha',  p:'ग + ध',  c:'velar' },
+  { g:'ग्न',  r:'g·na',   p:'ग + न',  c:'velar' },
+  { g:'ग्म',  r:'g·ma',   p:'ग + म',  c:'velar' },
+  { g:'ग्य',  r:'g·ya',   p:'ग + य',  c:'velar' },
+  { g:'ग्र',  r:'g·ra',   p:'ग + र',  c:'velar' },
+  { g:'ग्ल',  r:'g·la',   p:'ग + ल',  c:'velar' },
+  { g:'ग्व',  r:'g·va',   p:'ग + व',  c:'velar' },
+  { g:'घ्न',  r:'gh·na',  p:'घ + न',  c:'velar' },
+  { g:'घ्र',  r:'gh·ra',  p:'घ + र',  c:'velar' },
+  { g:'च्च',  r:'c·ca',   p:'च + च',  c:'velar' },
+  { g:'च्छ',  r:'c·cha',  p:'च + छ',  c:'velar' },
+  { g:'च्य',  r:'c·ya',   p:'च + य',  c:'velar' },
+  { g:'ज्ज',  r:'j·ja',   p:'ज + ज',  c:'velar' },
+  { g:'ज्ञ',  r:'j·ña',   p:'ज + ञ',  c:'velar' },
+  { g:'ज्य',  r:'j·ya',   p:'ज + य',  c:'velar' },
+  { g:'ज्र',  r:'j·ra',   p:'ज + र',  c:'velar' },
+  { g:'ज्व',  r:'j·va',   p:'ज + व',  c:'velar' },
+  { g:'ञ्च',  r:'ñ·ca',   p:'ञ + च',  c:'velar' },
+  { g:'ञ्ज',  r:'ñ·ja',   p:'ञ + ज',  c:'velar' },
+  { g:'ट्ट',  r:'ṭ·ṭa',   p:'ट + ट',  c:'retroflex' },
+  { g:'ट्ठ',  r:'ṭ·ṭha',  p:'ट + ठ',  c:'retroflex' },
+  { g:'ट्र',  r:'ṭ·ra',   p:'ट + र',  c:'retroflex' },
+  { g:'ड्ड',  r:'ḍ·ḍa',   p:'ड + ड',  c:'retroflex' },
+  { g:'ड्ढ',  r:'ḍ·ḍha',  p:'ड + ढ',  c:'retroflex' },
+  { g:'ड्र',  r:'ḍ·ra',   p:'ड + र',  c:'retroflex' },
+  { g:'ण्ट',  r:'ṇ·ṭa',   p:'ण + ट',  c:'retroflex' },
+  { g:'ण्ड',  r:'ṇ·ḍa',   p:'ण + ड',  c:'retroflex' },
+  { g:'ण्ण',  r:'ṇ·ṇa',   p:'ण + ण',  c:'retroflex' },
+  { g:'ण्म',  r:'ṇ·ma',   p:'ण + म',  c:'retroflex' },
+  { g:'ण्य',  r:'ṇ·ya',   p:'ण + य',  c:'retroflex' },
+  { g:'त्त',  r:'t·ta',   p:'त + त',  c:'dental' },
+  { g:'त्थ',  r:'t·tha',  p:'त + थ',  c:'dental' },
+  { g:'त्न',  r:'t·na',   p:'त + न',  c:'dental' },
+  { g:'त्म',  r:'t·ma',   p:'त + म',  c:'dental' },
+  { g:'त्य',  r:'t·ya',   p:'त + य',  c:'dental' },
+  { g:'त्र',  r:'t·ra',   p:'त + र',  c:'dental' },
+  { g:'त्व',  r:'t·va',   p:'त + व',  c:'dental' },
+  { g:'त्स',  r:'t·sa',   p:'त + स',  c:'dental' },
+  { g:'थ्य',  r:'th·ya',  p:'थ + य',  c:'dental' },
+  { g:'थ्र',  r:'th·ra',  p:'थ + र',  c:'dental' },
+  { g:'द्द',  r:'d·da',   p:'द + द',  c:'dental' },
+  { g:'द्ध',  r:'d·dha',  p:'द + ध',  c:'dental' },
+  { g:'द्न',  r:'d·na',   p:'द + न',  c:'dental' },
+  { g:'द्म',  r:'d·ma',   p:'द + म',  c:'dental' },
+  { g:'द्य',  r:'d·ya',   p:'द + य',  c:'dental' },
+  { g:'द्र',  r:'d·ra',   p:'द + र',  c:'dental' },
+  { g:'द्व',  r:'d·va',   p:'द + व',  c:'dental' },
+  { g:'ध्न',  r:'dh·na',  p:'ध + न',  c:'dental' },
+  { g:'ध्म',  r:'dh·ma',  p:'ध + म',  c:'dental' },
+  { g:'ध्य',  r:'dh·ya',  p:'ध + य',  c:'dental' },
+  { g:'ध्र',  r:'dh·ra',  p:'ध + र',  c:'dental' },
+  { g:'ध्व',  r:'dh·va',  p:'ध + व',  c:'dental' },
+  { g:'न्त',  r:'n·ta',   p:'न + त',  c:'dental' },
+  { g:'न्थ',  r:'n·tha',  p:'न + थ',  c:'dental' },
+  { g:'न्द',  r:'n·da',   p:'न + द',  c:'dental' },
+  { g:'न्ध',  r:'n·dha',  p:'न + ध',  c:'dental' },
+  { g:'न्न',  r:'n·na',   p:'न + न',  c:'dental' },
+  { g:'न्म',  r:'n·ma',   p:'न + म',  c:'dental' },
+  { g:'न्य',  r:'n·ya',   p:'न + य',  c:'dental' },
+  { g:'न्र',  r:'n·ra',   p:'न + र',  c:'dental' },
+  { g:'न्व',  r:'n·va',   p:'न + व',  c:'dental' },
+  { g:'न्स',  r:'n·sa',   p:'न + स',  c:'dental' },
+  { g:'प्त',  r:'p·ta',   p:'प + त',  c:'labial' },
+  { g:'प्न',  r:'p·na',   p:'प + न',  c:'labial' },
+  { g:'प्म',  r:'p·ma',   p:'प + म',  c:'labial' },
+  { g:'प्य',  r:'p·ya',   p:'प + य',  c:'labial' },
+  { g:'प्र',  r:'p·ra',   p:'प + र',  c:'labial' },
+  { g:'प्ल',  r:'p·la',   p:'प + ल',  c:'labial' },
+  { g:'प्स',  r:'p·sa',   p:'प + स',  c:'labial' },
+  { g:'फ्र',  r:'ph·ra',  p:'फ + र',  c:'labial' },
+  { g:'ब्द',  r:'b·da',   p:'ब + द',  c:'labial' },
+  { g:'ब्ध',  r:'b·dha',  p:'ब + ध',  c:'labial' },
+  { g:'ब्न',  r:'b·na',   p:'ब + न',  c:'labial' },
+  { g:'ब्र',  r:'b·ra',   p:'ब + र',  c:'labial' },
+  { g:'ब्व',  r:'b·va',   p:'ब + व',  c:'labial' },
+  { g:'भ्र',  r:'bh·ra',  p:'भ + र',  c:'labial' },
+  { g:'भ्य',  r:'bh·ya',  p:'भ + य',  c:'labial' },
+  { g:'भ्व',  r:'bh·va',  p:'भ + व',  c:'labial' },
+  { g:'म्न',  r:'m·na',   p:'म + न',  c:'labial' },
+  { g:'म्प',  r:'m·pa',   p:'म + प',  c:'labial' },
+  { g:'म्ब',  r:'m·ba',   p:'म + ब',  c:'labial' },
+  { g:'म्म',  r:'m·ma',   p:'म + म',  c:'labial' },
+  { g:'म्य',  r:'m·ya',   p:'म + य',  c:'labial' },
+  { g:'म्र',  r:'m·ra',   p:'म + र',  c:'labial' },
+  { g:'म्ल',  r:'m·la',   p:'म + ल',  c:'labial' },
+  { g:'म्व',  r:'m·va',   p:'म + व',  c:'labial' },
+  { g:'य्य',  r:'y·ya',   p:'य + य',  c:'sibilant' },
+  { g:'ल्क',  r:'l·ka',   p:'ल + क',  c:'sibilant' },
+  { g:'ल्ल',  r:'l·la',   p:'ल + ल',  c:'sibilant' },
+  { g:'ल्प',  r:'l·pa',   p:'ल + प',  c:'sibilant' },
+  { g:'व्य',  r:'v·ya',   p:'व + य',  c:'sibilant' },
+  { g:'व्र',  r:'v·ra',   p:'व + र',  c:'sibilant' },
+  { g:'व्व',  r:'v·va',   p:'व + व',  c:'sibilant' },
+  { g:'श्च',  r:'ś·ca',   p:'श + च',  c:'sibilant' },
+  { g:'श्न',  r:'ś·na',   p:'श + न',  c:'sibilant' },
+  { g:'श्म',  r:'ś·ma',   p:'श + म',  c:'sibilant' },
+  { g:'श्य',  r:'ś·ya',   p:'श + य',  c:'sibilant' },
+  { g:'श्र',  r:'ś·ra',   p:'श + र',  c:'sibilant' },
+  { g:'श्ल',  r:'ś·la',   p:'श + ल',  c:'sibilant' },
+  { g:'श्व',  r:'ś·va',   p:'श + व',  c:'sibilant' },
+  { g:'ष्क',  r:'ṣ·ka',   p:'ष + क',  c:'sibilant' },
+  { g:'ष्ट',  r:'ṣ·ṭa',   p:'ष + ट',  c:'sibilant' },
+  { g:'ष्ठ',  r:'ṣ·ṭha',  p:'ष + ठ',  c:'sibilant' },
+  { g:'ष्ण',  r:'ṣ·ṇa',   p:'ष + ण',  c:'sibilant' },
+  { g:'ष्प',  r:'ṣ·pa',   p:'ष + प',  c:'sibilant' },
+  { g:'ष्म',  r:'ṣ·ma',   p:'ष + म',  c:'sibilant' },
+  { g:'ष्य',  r:'ṣ·ya',   p:'ष + य',  c:'sibilant' },
+  { g:'ष्व',  r:'ṣ·va',   p:'ष + व',  c:'sibilant' },
+  { g:'स्क',  r:'s·ka',   p:'स + क',  c:'sibilant' },
+  { g:'स्त',  r:'s·ta',   p:'स + त',  c:'sibilant' },
+  { g:'स्थ',  r:'s·tha',  p:'स + थ',  c:'sibilant' },
+  { g:'स्न',  r:'s·na',   p:'स + न',  c:'sibilant' },
+  { g:'स्प',  r:'s·pa',   p:'स + प',  c:'sibilant' },
+  { g:'स्म',  r:'s·ma',   p:'स + म',  c:'sibilant' },
+  { g:'स्य',  r:'s·ya',   p:'स + य',  c:'sibilant' },
+  { g:'स्र',  r:'s·ra',   p:'स + र',  c:'sibilant' },
+  { g:'स्ल',  r:'s·la',   p:'स + ल',  c:'sibilant' },
+  { g:'स्व',  r:'s·va',   p:'स + व',  c:'sibilant' },
+  { g:'ह्न',  r:'h·na',   p:'ह + न',  c:'sibilant' },
+  { g:'ह्म',  r:'h·ma',   p:'ह + म',  c:'sibilant' },
+  { g:'ह्य',  r:'h·ya',   p:'ह + य',  c:'sibilant' },
+  { g:'ह्र',  r:'h·ra',   p:'ह + र',  c:'sibilant' },
+  { g:'ह्ल',  r:'h·la',   p:'ह + ल',  c:'sibilant' },
+  { g:'ह्व',  r:'h·va',   p:'ह + व',  c:'sibilant' },
+  { g:'क्त्र',  r:'k·t·ra',   p:'क + त + र',  c:'triple' },
+  { g:'त्त्र',  r:'t·t·ra',   p:'त + त + र',  c:'triple' },
+  { g:'द्ध्र',  r:'d·dh·ra',  p:'द + ध + र',  c:'triple' },
+  { g:'न्त्र',  r:'n·t·ra',   p:'न + त + र',  c:'triple' },
+  { g:'स्त्र',  r:'s·t·ra',   p:'स + त + र',  c:'triple' },
+  { g:'स्त्व',  r:'s·t·va',   p:'स + त + व',  c:'triple' },
+  { g:'प्त्र',  r:'p·t·ra',   p:'प + त + र',  c:'triple' },
+  { g:'न्द्र',  r:'n·d·ra',   p:'न + द + र',  c:'triple' },
+  { g:'म्प्र',  r:'m·p·ra',   p:'म + प + र',  c:'triple' },
+  { g:'ग्र्य',  r:'g·r·ya',   p:'ग + र + य',  c:'triple' },
+];
+
+const C_CAT_LABELS = {
+  velar:     'क–ञ  velar & palatal',
+  retroflex: 'ट–ण  retroflex',
+  dental:    'त–न  dental',
+  labial:    'प–म  labial',
+  sibilant:  'श–ह  sibilant & other',
+  triple:    '3-part',
+};
+
+let cActiveCats = ['velar'];
+let cShowHint = true;
+let cQueue = [], cIdx = 0, cCurrent = null;
+let cCorrect = 0, cStreak = 0, cTotal = 0;
+let cAnswered = false, cFlashTimeout = null;
+
+document.querySelector('.c-hint-toggle').addEventListener('click', () => {
+  cShowHint = !cShowHint;
+  document.getElementById('c-toggle-track').classList.toggle('on', cShowHint);
+});
+
+function cGetPool() { return CONJUNCTS.filter(c => cActiveCats.includes(c.c)); }
+function cShuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function cBuildQueue() { cQueue = cShuffle(cGetPool()); cIdx = 0; }
+
+function cBuildTabs() {
+  const tabs = document.getElementById('c-cat-tabs');
+  tabs.innerHTML = '';
+  for (const [key, label] of Object.entries(C_CAT_LABELS)) {
+    const btn = document.createElement('button');
+    btn.className = 'c-tab' + (cActiveCats.includes(key) ? ' active' : '');
+    btn.textContent = label;
+    btn.onclick = () => cToggleCat(key);
+    tabs.appendChild(btn);
+  }
+}
+
+function cToggleCat(key) {
+  if (cActiveCats.includes(key)) {
+    if (cActiveCats.length === 1) return;
+    cActiveCats = cActiveCats.filter(k => k !== key);
+  } else {
+    cActiveCats.push(key);
+  }
+  cBuildTabs();
+  cCorrect = 0; cStreak = 0; cTotal = 0;
+  cUpdateScores();
+  cBuildQueue();
+  cShowQuestion();
+}
+
+function cUpdateScores() {
+  document.getElementById('c-correct-count').textContent = cCorrect;
+  document.getElementById('c-streak-count').textContent  = cStreak;
+  document.getElementById('c-total-count').textContent   = cTotal;
+}
+
+function cShowQuestion() {
+  document.getElementById('c-end-screen').style.display = 'none';
+  document.getElementById('c-card-stage').style.display = '';
+  document.getElementById('c-options-grid').style.display = '';
+  if (cIdx >= cQueue.length) { cShowEnd(); return; }
+
+  cCurrent = cQueue[cIdx];
+  cAnswered = false;
+
+  const prog = cIdx / cQueue.length;
+  document.getElementById('c-prog-fill').style.width = (prog * 100) + '%';
+  document.getElementById('c-prog-label').textContent = cIdx + ' / ' + cQueue.length;
+  document.getElementById('c-feedback').textContent = '';
+  document.getElementById('c-feedback').className = 'c-feedback';
+  document.getElementById('c-next-btn').style.display = 'none';
+
+  const bd = document.getElementById('c-breakdown');
+  bd.classList.remove('show');
+  bd.innerHTML = '';
+
+  const flashBanner = document.getElementById('c-flash-banner');
+  flashBanner.classList.remove('hidden');
+  document.getElementById('c-flash-char').textContent   = cCurrent.g;
+  document.getElementById('c-flash-hint').textContent   = 'Memorise this…';
+  document.getElementById('c-flash-answer').textContent = '';
+
+  const quizChar = document.getElementById('c-quiz-char');
+  quizChar.textContent = cCurrent.g;
+  quizChar.classList.add('dim');
+  document.getElementById('c-card-label').textContent = '';
+  document.getElementById('c-options-grid').innerHTML = '';
+
+  clearTimeout(cFlashTimeout);
+
+  if (cShowHint) {
+    cFlashTimeout = setTimeout(() => {
+      document.getElementById('c-flash-answer').textContent = cCurrent.r + '   [' + cCurrent.p + ']';
+      cFlashTimeout = setTimeout(() => {
+        flashBanner.classList.add('hidden');
+        quizChar.classList.remove('dim');
+        document.getElementById('c-card-label').textContent = 'Which conjunct is this?';
+        cShowOptions();
+      }, 1600);
+    }, 900);
+  } else {
+    cFlashTimeout = setTimeout(() => {
+      flashBanner.classList.add('hidden');
+      quizChar.classList.remove('dim');
+      document.getElementById('c-card-label').textContent = 'Which conjunct is this?';
+      cShowOptions();
+    }, 700);
+  }
+}
+
+function cShowOptions() {
+  const pool = cGetPool();
+  const seen = new Set();
+  const roms = [];
+  for (const c of pool) {
+    if (!seen.has(c.r)) { seen.add(c.r); roms.push(c.r); }
+  }
+  const grid = document.getElementById('c-options-grid');
+  grid.innerHTML = '';
+  for (const rom of roms) {
+    const btn = document.createElement('button');
+    btn.className   = 'c-opt-btn';
+    btn.textContent = rom;
+    btn.dataset.rom = rom;
+    btn.onclick     = () => cHandleAnswer(btn, rom === cCurrent.r);
+    grid.appendChild(btn);
+  }
+}
+
+function cHandleAnswer(btn, isCorrect) {
+  if (cAnswered) return;
+  cAnswered = true;
+  cTotal++;
+  document.getElementById('c-options-grid').querySelectorAll('.c-opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.rom === cCurrent.r) b.classList.add('correct');
+    else if (b === btn && !isCorrect) b.classList.add('wrong');
+    else b.classList.add('dim-out');
+  });
+  const bd = document.getElementById('c-breakdown');
+  bd.innerHTML = '<span class="c-deva-parts">' + cCurrent.p + '</span>' + cCurrent.r;
+  bd.classList.add('show');
+
+  const fb = document.getElementById('c-feedback');
+  if (isCorrect) {
+    cCorrect++; cStreak++;
+    fb.textContent = cStreak > 2 ? '🔥 Streak of ' + cStreak + '!' : 'Correct!';
+    fb.className   = 'c-feedback good';
+  } else {
+    cStreak = 0;
+    fb.textContent = "Not quite — it's " + cCurrent.r;
+    fb.className   = 'c-feedback bad';
+  }
+  cUpdateScores();
+  document.getElementById('c-next-btn').style.display = 'block';
+}
+
+window.cNextQuestion = function() {
+  cIdx++;
+  if (cIdx >= cQueue.length) {
+    document.getElementById('c-prog-fill').style.width = '100%';
+    document.getElementById('c-prog-label').textContent = cQueue.length + ' / ' + cQueue.length;
+    cShowEnd();
+  } else {
+    cShowQuestion();
+  }
+};
+
+function cShowEnd() {
+  document.getElementById('c-card-stage').style.display   = 'none';
+  document.getElementById('c-options-grid').style.display = 'none';
+  document.getElementById('c-next-btn').style.display     = 'none';
+  document.getElementById('c-feedback').textContent       = '';
+  const pct   = Math.round((cCorrect / cTotal) * 100) || 0;
+  const emoji = pct >= 90 ? '🌟' : pct >= 70 ? '👍' : pct >= 50 ? '🙂' : '📚';
+  const end   = document.getElementById('c-end-screen');
+  end.style.display = 'block';
+  end.innerHTML = `
+    <div class="c-end-big">${emoji}</div>
+    <h2>Round complete</h2>
+    <p>${cCorrect} / ${cTotal} correct (${pct}%)</p>
+    <button id="c-restart-btn" onclick="cRestartRound()">Play again</button>
+  `;
+}
+
+window.cRestartRound = function() {
+  cCorrect = 0; cStreak = 0; cTotal = 0;
+  cUpdateScores();
+  cBuildQueue();
+  cShowQuestion();
+};
+
+cBuildTabs();
+cBuildQueue();
+cShowQuestion();
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     APP 3 SCRIPT – HINDI WORDS
+══════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+const WORDS = [
+  {h:'पानी',    r:'pānī',      e:'water',            c:'everyday'},
+  {h:'खाना',    r:'khānā',     e:'food / to eat',    c:'everyday'},
+  {h:'घर',      r:'ghar',      e:'house / home',     c:'everyday'},
+  {h:'रोटी',    r:'roṭī',      e:'bread / flatbread',c:'everyday'},
+  {h:'दूध',     r:'dūdh',      e:'milk',             c:'everyday'},
+  {h:'चाय',     r:'cāy',       e:'tea',              c:'everyday'},
+  {h:'नमक',     r:'namak',     e:'salt',             c:'everyday'},
+  {h:'चीनी',    r:'cīnī',      e:'sugar',            c:'everyday'},
+  {h:'तेल',     r:'tel',       e:'oil',              c:'everyday'},
+  {h:'आग',      r:'āg',        e:'fire',             c:'everyday'},
+  {h:'हवा',     r:'havā',      e:'air / wind',       c:'everyday'},
+  {h:'मिट्टी',  r:'miṭṭī',     e:'earth / soil',     c:'everyday'},
+  {h:'पत्थर',   r:'patthar',   e:'stone / rock',     c:'everyday'},
+  {h:'लकड़ी',   r:'lakaṛī',    e:'wood',             c:'everyday'},
+  {h:'कपड़ा',   r:'kapaṛā',    e:'cloth / fabric',   c:'everyday'},
+  {h:'बर्तन',   r:'bartan',    e:'vessel / utensil', c:'everyday'},
+  {h:'किताब',   r:'kitāb',     e:'book',             c:'everyday'},
+  {h:'कलम',     r:'kalam',     e:'pen',              c:'everyday'},
+  {h:'दरवाज़ा', r:'darvāzā',   e:'door',             c:'everyday'},
+  {h:'खिड़की',  r:'khiṛkī',    e:'window',           c:'everyday'},
+  {h:'सड़क',    r:'saṛak',     e:'road / street',    c:'everyday'},
+  {h:'बाज़ार',  r:'bāzār',     e:'market / bazaar',  c:'everyday'},
+  {h:'दुकान',   r:'dukān',     e:'shop / store',     c:'everyday'},
+  {h:'पैसा',    r:'paisā',     e:'money',            c:'everyday'},
+  {h:'काम',     r:'kām',       e:'work / task',      c:'everyday'},
+  {h:'नींद',    r:'nīnd',      e:'sleep',            c:'everyday'},
+  {h:'सपना',    r:'sapnā',     e:'dream',            c:'everyday'},
+  {h:'खेल',     r:'khel',      e:'game / sport / play', c:'everyday'},
+  {h:'गाना',    r:'gānā',      e:'song / to sing',   c:'everyday'},
+  {h:'नाम',     r:'nām',       e:'name',             c:'everyday'},
+  {h:'माँ',     r:'māṃ',       e:'mother',           c:'people'},
+  {h:'बाप',     r:'bāp',       e:'father',           c:'people'},
+  {h:'पिता',    r:'pitā',      e:'father (formal)',  c:'people'},
+  {h:'माता',    r:'mātā',      e:'mother (formal)',  c:'people'},
+  {h:'भाई',     r:'bhāī',      e:'brother',          c:'people'},
+  {h:'बहन',     r:'bahan',     e:'sister',           c:'people'},
+  {h:'बेटा',    r:'beṭā',      e:'son',              c:'people'},
+  {h:'बेटी',    r:'beṭī',      e:'daughter',         c:'people'},
+  {h:'दादा',    r:'dādā',      e:'paternal grandfather', c:'people'},
+  {h:'दादी',    r:'dādī',      e:'paternal grandmother', c:'people'},
+  {h:'नाना',    r:'nānā',      e:'maternal grandfather', c:'people'},
+  {h:'नानी',    r:'nānī',      e:'maternal grandmother', c:'people'},
+  {h:'पति',     r:'pati',      e:'husband',          c:'people'},
+  {h:'पत्नी',   r:'patnī',     e:'wife',             c:'people'},
+  {h:'दोस्त',   r:'dost',      e:'friend',           c:'people'},
+  {h:'बच्चा',   r:'baccā',     e:'child / baby',     c:'people'},
+  {h:'आदमी',    r:'ādmī',      e:'man / person',     c:'people'},
+  {h:'औरत',     r:'aurat',     e:'woman',            c:'people'},
+  {h:'लड़का',   r:'laṛkā',     e:'boy',              c:'people'},
+  {h:'लड़की',   r:'laṛkī',     e:'girl',             c:'people'},
+  {h:'राजा',    r:'rājā',      e:'king',             c:'people'},
+  {h:'रानी',    r:'rānī',      e:'queen',            c:'people'},
+  {h:'गुरु',    r:'guru',      e:'teacher / master', c:'people'},
+  {h:'शिष्य',   r:'śiṣya',     e:'disciple / student', c:'people'},
+  {h:'सेवक',    r:'sevak',     e:'servant',          c:'people'},
+  {h:'हाथ',     r:'hāth',      e:'hand',             c:'body'},
+  {h:'पैर',     r:'pair',      e:'foot / leg',       c:'body'},
+  {h:'सिर',     r:'sir',       e:'head',             c:'body'},
+  {h:'आँख',     r:'āṃkh',      e:'eye',              c:'body'},
+  {h:'कान',     r:'kān',       e:'ear',              c:'body'},
+  {h:'नाक',     r:'nāk',       e:'nose',             c:'body'},
+  {h:'मुँह',    r:'muṃh',      e:'mouth',            c:'body'},
+  {h:'दाँत',    r:'dāṃt',      e:'tooth / teeth',    c:'body'},
+  {h:'जीभ',     r:'jībh',      e:'tongue',           c:'body'},
+  {h:'गला',     r:'galā',      e:'throat / neck',    c:'body'},
+  {h:'पेट',     r:'peṭ',       e:'stomach / belly',  c:'body'},
+  {h:'दिल',     r:'dil',       e:'heart',            c:'body'},
+  {h:'खून',     r:'khūn',      e:'blood',            c:'body'},
+  {h:'हड्डी',   r:'haḍḍī',     e:'bone',             c:'body'},
+  {h:'चमड़ा',   r:'camaṛā',    e:'skin / leather',   c:'body'},
+  {h:'आकाश',    r:'ākāś',      e:'sky',              c:'nature'},
+  {h:'सूरज',    r:'sūraj',     e:'sun',              c:'nature'},
+  {h:'चाँद',    r:'cāṃd',      e:'moon',             c:'nature'},
+  {h:'तारा',    r:'tārā',      e:'star',             c:'nature'},
+  {h:'बादल',    r:'bādal',     e:'cloud',            c:'nature'},
+  {h:'बारिश',   r:'bāriś',     e:'rain',             c:'nature'},
+  {h:'नदी',     r:'nadī',      e:'river',            c:'nature'},
+  {h:'समुद्र',  r:'samudra',   e:'ocean / sea',      c:'nature'},
+  {h:'पहाड़',   r:'pahāṛ',     e:'mountain',         c:'nature'},
+  {h:'जंगल',    r:'jaṃgal',    e:'forest / jungle',  c:'nature'},
+  {h:'पेड़',    r:'peṛ',       e:'tree',             c:'nature'},
+  {h:'फूल',     r:'phūl',      e:'flower',           c:'nature'},
+  {h:'फल',      r:'phal',      e:'fruit',            c:'nature'},
+  {h:'पत्ता',   r:'pattā',     e:'leaf',             c:'nature'},
+  {h:'बीज',     r:'bīj',       e:'seed',             c:'nature'},
+  {h:'घास',     r:'ghās',      e:'grass',            c:'nature'},
+  {h:'रात',     r:'rāt',       e:'night',            c:'nature'},
+  {h:'दिन',     r:'din',       e:'day',              c:'nature'},
+  {h:'सुबह',    r:'subah',     e:'morning',          c:'nature'},
+  {h:'शाम',     r:'śām',       e:'evening',          c:'nature'},
+  {h:'कुत्ता',  r:'kuttā',     e:'dog',              c:'animals'},
+  {h:'बिल्ली',  r:'billī',     e:'cat',              c:'animals'},
+  {h:'घोड़ा',   r:'ghoṛā',     e:'horse',            c:'animals'},
+  {h:'गाय',     r:'gāy',       e:'cow',              c:'animals'},
+  {h:'भैंस',    r:'bhaiṃs',    e:'buffalo',          c:'animals'},
+  {h:'हाथी',    r:'hāthī',     e:'elephant',         c:'animals'},
+  {h:'शेर',     r:'śer',       e:'lion',             c:'animals'},
+  {h:'बाघ',     r:'bāgh',      e:'tiger',            c:'animals'},
+  {h:'सांप',    r:'sāṃp',      e:'snake',            c:'animals'},
+  {h:'मछली',    r:'machlī',    e:'fish',             c:'animals'},
+  {h:'पक्षी',   r:'pakṣī',     e:'bird',             c:'animals'},
+  {h:'चिड़िया', r:'ciṛiyā',    e:'small bird / sparrow', c:'animals'},
+  {h:'बंदर',    r:'baṃdar',    e:'monkey',           c:'animals'},
+  {h:'खरगोश',   r:'kharagoś',  e:'rabbit / hare',    c:'animals'},
+  {h:'चूहा',    r:'cūhā',      e:'mouse / rat',      c:'animals'},
+  {h:'जाना',    r:'jānā',      e:'to go',            c:'actions'},
+  {h:'आना',     r:'ānā',       e:'to come',          c:'actions'},
+  {h:'देखना',   r:'dekhnā',    e:'to see / look',    c:'actions'},
+  {h:'सुनना',   r:'sunnā',     e:'to hear / listen', c:'actions'},
+  {h:'बोलना',   r:'bolnā',     e:'to speak / say',   c:'actions'},
+  {h:'पढ़ना',   r:'paṛhnā',    e:'to read / study',  c:'actions'},
+  {h:'लिखना',   r:'likhnā',    e:'to write',         c:'actions'},
+  {h:'खाना',    r:'khānā',     e:'to eat',           c:'actions'},
+  {h:'पीना',    r:'pīnā',      e:'to drink',         c:'actions'},
+  {h:'सोना',    r:'sonā',      e:'to sleep',         c:'actions'},
+  {h:'उठना',    r:'uṭhnā',     e:'to rise / get up', c:'actions'},
+  {h:'बैठना',   r:'baiṭhnā',   e:'to sit',           c:'actions'},
+  {h:'चलना',    r:'calnā',     e:'to walk / move',   c:'actions'},
+  {h:'दौड़ना',  r:'dauṛnā',    e:'to run',           c:'actions'},
+  {h:'हँसना',   r:'haṃsnā',    e:'to laugh',         c:'actions'},
+  {h:'रोना',    r:'ronā',      e:'to cry / weep',    c:'actions'},
+  {h:'सोचना',   r:'socnā',     e:'to think',         c:'actions'},
+  {h:'जानना',   r:'jānnā',     e:'to know',          c:'actions'},
+  {h:'समझना',   r:'samajhnā',  e:'to understand',    c:'actions'},
+  {h:'करना',    r:'karnā',     e:'to do / make',     c:'actions'},
+  {h:'लेना',    r:'lenā',      e:'to take',          c:'actions'},
+  {h:'देना',    r:'denā',      e:'to give',          c:'actions'},
+  {h:'पूछना',   r:'pūchnā',    e:'to ask',           c:'actions'},
+  {h:'बताना',   r:'batānā',    e:'to tell / explain',c:'actions'},
+  {h:'मिलना',   r:'milnā',     e:'to meet',          c:'actions'},
+  {h:'खेलना',   r:'khelnā',    e:'to play',          c:'actions'},
+  {h:'खोलना',   r:'kholnā',    e:'to open',          c:'actions'},
+  {h:'बंद करना',r:'band karnā', e:'to close / shut', c:'actions'},
+  {h:'आना जाना',r:'ānā jānā',  e:'to come and go',   c:'actions'},
+  {h:'रहना',    r:'rahnā',     e:'to stay / live',   c:'actions'},
+  {h:'बड़ा',    r:'baṛā',      e:'big / large',      c:'adjectives'},
+  {h:'छोटा',    r:'choṭā',     e:'small / young',    c:'adjectives'},
+  {h:'अच्छा',   r:'acchā',     e:'good',             c:'adjectives'},
+  {h:'बुरा',    r:'burā',      e:'bad / evil',       c:'adjectives'},
+  {h:'सुंदर',   r:'suṃdar',    e:'beautiful',        c:'adjectives'},
+  {h:'खूबसूरत', r:'khūbsūrat', e:'beautiful / handsome', c:'adjectives'},
+  {h:'तेज़',    r:'tez',       e:'fast / sharp / bright', c:'adjectives'},
+  {h:'धीमा',    r:'dhīmā',     e:'slow / quiet',     c:'adjectives'},
+  {h:'लंबा',    r:'laṃbā',     e:'tall / long',      c:'adjectives'},
+  {h:'नया',     r:'nayā',      e:'new',              c:'adjectives'},
+  {h:'पुराना',  r:'purānā',    e:'old / ancient',    c:'adjectives'},
+  {h:'गरम',     r:'garam',     e:'hot / warm',       c:'adjectives'},
+  {h:'ठंडा',    r:'ṭhaṃḍā',    e:'cold',             c:'adjectives'},
+  {h:'भारी',    r:'bhārī',     e:'heavy',            c:'adjectives'},
+  {h:'हल्का',   r:'halkā',     e:'light (weight)',   c:'adjectives'},
+  {h:'कठोर',    r:'kaṭhor',    e:'hard / harsh',     c:'adjectives'},
+  {h:'नरम',     r:'naram',     e:'soft / gentle',    c:'adjectives'},
+  {h:'मीठा',    r:'mīṭhā',     e:'sweet',            c:'adjectives'},
+  {h:'कड़वा',   r:'kaṛvā',     e:'bitter',           c:'adjectives'},
+  {h:'खट्टा',   r:'khaṭṭā',    e:'sour',             c:'adjectives'},
+  {h:'खारा',    r:'khārā',     e:'salty',            c:'adjectives'},
+  {h:'तीखा',    r:'tīkhā',     e:'spicy / sharp',    c:'adjectives'},
+  {h:'साफ़',     r:'sāf',       e:'clean / clear',    c:'adjectives'},
+  {h:'गंदा',    r:'gaṃdā',     e:'dirty',            c:'adjectives'},
+  {h:'सही',     r:'sahī',      e:'correct / right',  c:'adjectives'},
+  {h:'गलत',     r:'galat',     e:'wrong / incorrect',c:'adjectives'},
+  {h:'आसान',    r:'āsān',      e:'easy / simple',    c:'adjectives'},
+  {h:'मुश्किल', r:'muśkil',    e:'difficult / hard', c:'adjectives'},
+  {h:'खुश',     r:'khuś',      e:'happy',            c:'adjectives'},
+  {h:'दुखी',    r:'dukhī',     e:'sad / unhappy',    c:'adjectives'},
+  {h:'एक',      r:'ek',        e:'one',              c:'numbers'},
+  {h:'दो',      r:'do',        e:'two',              c:'numbers'},
+  {h:'तीन',     r:'tīn',       e:'three',            c:'numbers'},
+  {h:'चार',     r:'cār',       e:'four',             c:'numbers'},
+  {h:'पाँच',    r:'pāṃc',      e:'five',             c:'numbers'},
+  {h:'छह',      r:'chah',      e:'six',              c:'numbers'},
+  {h:'सात',     r:'sāt',       e:'seven',            c:'numbers'},
+  {h:'आठ',      r:'āṭh',       e:'eight',            c:'numbers'},
+  {h:'नौ',      r:'nau',       e:'nine',             c:'numbers'},
+  {h:'दस',      r:'das',       e:'ten',              c:'numbers'},
+  {h:'बीस',     r:'bīs',       e:'twenty',           c:'numbers'},
+  {h:'सौ',      r:'sau',       e:'hundred',          c:'numbers'},
+  {h:'हज़ार',   r:'hazār',     e:'thousand',         c:'numbers'},
+  {h:'कल',      r:'kal',       e:'yesterday / tomorrow', c:'numbers'},
+  {h:'आज',      r:'āj',        e:'today',            c:'numbers'},
+  {h:'अभी',     r:'abhī',      e:'now / just now',   c:'numbers'},
+  {h:'पहले',    r:'pahle',     e:'before / first',   c:'numbers'},
+  {h:'बाद',     r:'bād',       e:'after / later',    c:'numbers'},
+  {h:'जल्दी',   r:'jaldī',     e:'quickly / soon',   c:'numbers'},
+  {h:'देर',     r:'der',       e:'delay / late',     c:'numbers'},
+  {h:'लाल',     r:'lāl',       e:'red',              c:'colours'},
+  {h:'नीला',    r:'nīlā',      e:'blue',             c:'colours'},
+  {h:'हरा',     r:'harā',      e:'green',            c:'colours'},
+  {h:'पीला',    r:'pīlā',      e:'yellow',           c:'colours'},
+  {h:'सफ़ेद',   r:'safed',     e:'white',            c:'colours'},
+  {h:'काला',    r:'kālā',      e:'black',            c:'colours'},
+  {h:'नारंगी',  r:'nāraṃgī',   e:'orange',           c:'colours'},
+  {h:'गुलाबी',  r:'gulābī',    e:'pink',             c:'colours'},
+  {h:'भूरा',    r:'bhūrā',     e:'brown',            c:'colours'},
+  {h:'बैंगनी',  r:'baiṃganī',  e:'purple / violet',  c:'colours'},
+  {h:'यहाँ',    r:'yahāṃ',     e:'here',             c:'places'},
+  {h:'वहाँ',    r:'vahāṃ',     e:'there',            c:'places'},
+  {h:'ऊपर',     r:'ūpar',      e:'above / up',       c:'places'},
+  {h:'नीचे',    r:'nīce',      e:'below / down',     c:'places'},
+  {h:'अंदर',    r:'aṃdar',     e:'inside',           c:'places'},
+  {h:'बाहर',    r:'bāhar',     e:'outside',          c:'places'},
+  {h:'आगे',     r:'āge',       e:'ahead / forward',  c:'places'},
+  {h:'पीछे',    r:'pīche',     e:'behind / back',    c:'places'},
+  {h:'दाएँ',    r:'dāeṃ',      e:'right (direction)',c:'places'},
+  {h:'बाएँ',    r:'bāeṃ',      e:'left (direction)', c:'places'},
+  {h:'उत्तर',   r:'uttar',     e:'north',            c:'places'},
+  {h:'दक्षिण',  r:'dakṣiṇ',    e:'south',            c:'places'},
+  {h:'पूर्व',   r:'pūrva',     e:'east',             c:'places'},
+  {h:'पश्चिम',  r:'paścim',    e:'west',             c:'places'},
+  {h:'गाँव',    r:'gāṃv',      e:'village',          c:'places'},
+  {h:'शहर',     r:'śahar',     e:'city / town',      c:'places'},
+  {h:'देश',     r:'deś',       e:'country / nation', c:'places'},
+  {h:'दुनिया',  r:'duniyā',    e:'world',            c:'places'},
+  {h:'स्कूल',   r:'skūl',      e:'school',           c:'places'},
+  {h:'अस्पताल', r:'aspatāl',   e:'hospital',         c:'places'},
+  {h:'धर्म',    r:'dharma',    e:'duty / righteousness / religion', c:'sanskrit'},
+  {h:'कर्म',    r:'karma',     e:'action / deed / fate', c:'sanskrit'},
+  {h:'अर्थ',    r:'artha',     e:'meaning / wealth / purpose', c:'sanskrit'},
+  {h:'काम',     r:'kāma',      e:'desire / love',    c:'sanskrit'},
+  {h:'मोक्ष',   r:'mokṣa',     e:'liberation / release', c:'sanskrit'},
+  {h:'सत्य',    r:'satya',     e:'truth',            c:'sanskrit'},
+  {h:'अहिंसा',  r:'ahiṃsā',    e:'non-violence',     c:'sanskrit'},
+  {h:'आत्मा',   r:'ātmā',      e:'soul / self',      c:'sanskrit'},
+  {h:'ब्रह्म',  r:'brahma',    e:'the absolute / ultimate reality', c:'sanskrit'},
+  {h:'माया',    r:'māyā',      e:'illusion / magic', c:'sanskrit'},
+  {h:'योग',     r:'yoga',      e:'union / discipline', c:'sanskrit'},
+  {h:'ध्यान',   r:'dhyāna',    e:'meditation',       c:'sanskrit'},
+  {h:'प्रेम',   r:'prema',     e:'love / devotion',  c:'sanskrit'},
+  {h:'शांति',   r:'śānti',     e:'peace',            c:'sanskrit'},
+  {h:'ज्ञान',   r:'jñāna',     e:'knowledge / wisdom', c:'sanskrit'},
+  {h:'विद्या',  r:'vidyā',     e:'learning / education', c:'sanskrit'},
+  {h:'शक्ति',   r:'śakti',     e:'power / energy / goddess', c:'sanskrit'},
+  {h:'भक्ति',   r:'bhakti',    e:'devotion / worship', c:'sanskrit'},
+  {h:'मुक्ति',  r:'mukti',     e:'freedom / liberation', c:'sanskrit'},
+  {h:'आनंद',    r:'ānaṃda',    e:'joy / bliss',      c:'sanskrit'},
+  {h:'वायु',    r:'vāyu',      e:'wind / air (god of wind)', c:'sanskrit'},
+  {h:'अग्नि',   r:'agni',      e:'fire (god of fire)', c:'sanskrit'},
+  {h:'जल',      r:'jala',      e:'water (formal)',   c:'sanskrit'},
+  {h:'पृथ्वी',  r:'pṛthvī',    e:'earth (the planet)', c:'sanskrit'},
+  {h:'अकाश',    r:'akāśa',     e:'ether / space',    c:'sanskrit'},
+  {h:'काल',     r:'kāla',      e:'time / death',     c:'sanskrit'},
+  {h:'रूप',     r:'rūpa',      e:'form / appearance / beauty', c:'sanskrit'},
+  {h:'नाम',     r:'nāma',      e:'name / noun',      c:'sanskrit'},
+  {h:'लोक',     r:'loka',      e:'world / realm',    c:'sanskrit'},
+  {h:'सुख',     r:'sukha',     e:'happiness / pleasure', c:'sanskrit'},
+  {h:'दुःख',    r:'duḥkha',    e:'sorrow / suffering', c:'sanskrit'},
+  {h:'क्या',    r:'kyā',       e:'what / (question particle)', c:'expressions'},
+  {h:'कौन',     r:'kaun',      e:'who',              c:'expressions'},
+  {h:'कहाँ',    r:'kahāṃ',     e:'where',            c:'expressions'},
+  {h:'कब',      r:'kab',       e:'when',             c:'expressions'},
+  {h:'क्यों',   r:'kyoṃ',      e:'why',              c:'expressions'},
+  {h:'कैसे',    r:'kaise',     e:'how',              c:'expressions'},
+  {h:'कितना',   r:'kitnā',     e:'how much / how many', c:'expressions'},
+  {h:'नहीं',    r:'nahīṃ',     e:'no / not',         c:'expressions'},
+  {h:'हाँ',     r:'hāṃ',       e:'yes',              c:'expressions'},
+  {h:'ठीक है',  r:'ṭhīk hai',  e:'okay / alright',   c:'expressions'},
+  {h:'शुक्रिया',r:'śukriyā',   e:'thank you',        c:'expressions'},
+  {h:'धन्यवाद', r:'dhanyavāda',e:'thank you (formal)', c:'expressions'},
+  {h:'माफ़ करो', r:'māf karo',  e:'excuse me / forgive me', c:'expressions'},
+  {h:'नमस्ते',  r:'namaste',   e:'hello / greetings', c:'expressions'},
+  {h:'स्वागत',  r:'svāgata',   e:'welcome',          c:'expressions'},
+  {h:'अलविदा',  r:'alavida',   e:'goodbye',          c:'expressions'},
+  {h:'मदद',     r:'madad',     e:'help',             c:'expressions'},
+  {h:'ज़रूरत',  r:'zarūrat',   e:'need / necessity', c:'expressions'},
+  {h:'चाहिए',   r:'cāhie',     e:'(is) needed / want', c:'expressions'},
+  {h:'बहुत',    r:'bahut',     e:'very / a lot',     c:'expressions'},
+  {h:'दाल',     r:'dāl',       e:'lentils',          c:'food'},
+  {h:'चावल',    r:'cāval',     e:'rice',             c:'food'},
+  {h:'सब्ज़ी',  r:'sabzī',     e:'vegetable',        c:'food'},
+  {h:'फ़ल',     r:'phal',      e:'fruit',            c:'food'},
+  {h:'मिठाई',   r:'miṭhāī',    e:'sweets / confectionery', c:'food'},
+  {h:'पानी',    r:'pānī',      e:'water',            c:'food'},
+  {h:'रस',      r:'ras',       e:'juice / essence',  c:'food'},
+  {h:'नमकीन',   r:'namkīn',    e:'salty snack',      c:'food'},
+  {h:'मसाला',   r:'masālā',    e:'spice / spice blend', c:'food'},
+  {h:'घी',      r:'ghī',       e:'clarified butter', c:'food'},
+  {h:'आटा',     r:'āṭā',       e:'flour (wheat)',    c:'food'},
+  {h:'चीनी',    r:'cīnī',      e:'sugar',            c:'food'},
+  {h:'शहद',     r:'śahad',     e:'honey',            c:'food'},
+  {h:'अदरक',    r:'adarak',    e:'ginger',           c:'food'},
+  {h:'लहसुन',   r:'lahsun',    e:'garlic',           c:'food'},
+  {h:'प्याज़',  r:'pyāz',      e:'onion',            c:'food'},
+  {h:'टमाटर',   r:'ṭamāṭar',   e:'tomato',           c:'food'},
+  {h:'आलू',     r:'āloo',      e:'potato',           c:'food'},
+  {h:'मिर्च',   r:'mirc',      e:'chilli',           c:'food'},
+  {h:'हल्दी',   r:'haldī',     e:'turmeric',         c:'food'},
+];
+
+const CAT_META = {
+  everyday:    {label:'Everyday',   emoji:'🏠'},
+  people:      {label:'People',     emoji:'👨‍👩‍👧'},
+  body:        {label:'Body',       emoji:'✋'},
+  nature:      {label:'Nature',     emoji:'🌿'},
+  animals:     {label:'Animals',    emoji:'🐘'},
+  actions:     {label:'Verbs',      emoji:'🏃'},
+  adjectives:  {label:'Qualities',  emoji:'⭐'},
+  numbers:     {label:'Numbers',    emoji:'🔢'},
+  colours:     {label:'Colours',    emoji:'🎨'},
+  places:      {label:'Places',     emoji:'📍'},
+  sanskrit:    {label:'Sanskrit',   emoji:'🕉️'},
+  expressions: {label:'Phrases',    emoji:'💬'},
+  food:        {label:'Food',       emoji:'🍛'},
+};
+
+let wActiveCats = Object.keys(CAT_META);
+let wShowIAST    = true;
+let wShowMeaning = true;
+let wQueue = [], wIdx = 0, wCurrent = null;
+let wCorrect = 0, wStreak = 0, wTotal = 0;
+let wAnswered = false, wFt = null;
+
+document.getElementById('w-tog-iast').closest('label').addEventListener('click', () => {
+  wShowIAST = !wShowIAST;
+  document.getElementById('w-tog-iast').classList.toggle('on', wShowIAST);
+});
+document.getElementById('w-tog-meaning').closest('label').addEventListener('click', () => {
+  wShowMeaning = !wShowMeaning;
+  document.getElementById('w-tog-meaning').classList.toggle('on', wShowMeaning);
+});
+
+function wBuildTabs() {
+  const el = document.getElementById('w-cat-tabs');
+  el.innerHTML = '';
+  for (const [k, v] of Object.entries(CAT_META)) {
+    const btn = document.createElement('button');
+    btn.className = 'w-tab' + (wActiveCats.includes(k) ? ' active' : '');
+    btn.textContent = v.emoji + ' ' + v.label;
+    btn.title = v.label;
+    btn.onclick = () => wToggleCat(k);
+    el.appendChild(btn);
+  }
+}
+
+function wToggleCat(k) {
+  if (wActiveCats.includes(k)) {
+    if (wActiveCats.length === 1) return;
+    wActiveCats = wActiveCats.filter(x => x !== k);
+  } else {
+    wActiveCats.push(k);
+  }
+  wBuildTabs();
+  wCorrect = 0; wStreak = 0; wTotal = 0;
+  wUpdateScores();
+  wBuildQueue();
+  wShowQuestion();
+}
+
+function wPool()    { return WORDS.filter(w => wActiveCats.includes(w.c)); }
+function wShuffle(a){ const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+function wBuildQueue() { wQueue = wShuffle(wPool()); wIdx = 0; }
+
+function wUpdateScores() {
+  document.getElementById('w-sc-correct').textContent = wCorrect;
+  document.getElementById('w-sc-streak').textContent  = wStreak;
+  document.getElementById('w-sc-total').textContent   = wTotal;
+}
+
+function wShowQuestion() {
+  document.getElementById('w-end').style.display = 'none';
+  document.getElementById('w-stage').style.display = '';
+  document.getElementById('w-options').style.display = '';
+  if (wIdx >= wQueue.length) { wShowEnd(); return; }
+
+  wCurrent  = wQueue[wIdx];
+  wAnswered = false;
+
+  document.getElementById('w-prog-fill').style.width = (wIdx / wQueue.length * 100) + '%';
+  document.getElementById('w-prog-txt').textContent  = wIdx + ' / ' + wQueue.length;
+  document.getElementById('w-feedback').textContent  = '';
+  document.getElementById('w-feedback').className    = 'w-feedback';
+  document.getElementById('w-next-btn').style.display = 'none';
+
+  const flash = document.getElementById('w-flash');
+  flash.classList.remove('gone');
+  document.getElementById('w-fl-word').textContent = wCurrent.h;
+  document.getElementById('w-fl-iast').textContent = '';
+  document.getElementById('w-fl-sub').textContent  = 'Memorise this…';
+
+  const qw = document.getElementById('w-quiz-word');
+  qw.textContent = wCurrent.h;
+  qw.classList.add('dim');
+  document.getElementById('w-quiz-sub').textContent = '';
+  document.getElementById('w-options').innerHTML = '';
+  const mr = document.getElementById('w-meaning-ribbon');
+  mr.textContent = ''; mr.classList.remove('show');
+
+  clearTimeout(wFt);
+
+  if (wShowIAST) {
+    wFt = setTimeout(() => {
+      document.getElementById('w-fl-iast').textContent = wCurrent.r;
+      wFt = setTimeout(() => {
+        flash.classList.add('gone');
+        qw.classList.remove('dim');
+        document.getElementById('w-quiz-sub').textContent = 'What does this word mean?';
+        wBuildOptions();
+      }, 1200);
+    }, 900);
+  } else {
+    wFt = setTimeout(() => {
+      flash.classList.add('gone');
+      qw.classList.remove('dim');
+      document.getElementById('w-quiz-sub').textContent = 'What does this word mean?';
+      wBuildOptions();
+    }, 700);
+  }
+}
+
+function wBuildOptions() {
+  const p = wPool();
+  const distractors = wShuffle(p.filter(w => w.h !== wCurrent.h)).slice(0, 3);
+  const choices = wShuffle([wCurrent, ...distractors]);
+  const grid = document.getElementById('w-options');
+  grid.innerHTML = '';
+  for (const w of choices) {
+    const btn = document.createElement('button');
+    btn.className = 'w-opt';
+    btn.textContent = w.e;
+    btn.onclick = () => wHandleAnswer(btn, w.h === wCurrent.h);
+    grid.appendChild(btn);
+  }
+}
+
+function wHandleAnswer(btn, isCorrect) {
+  if (wAnswered) return;
+  wAnswered = true;
+  wTotal++;
+  document.getElementById('w-options').querySelectorAll('.w-opt').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === wCurrent.e) b.classList.add('correct');
+  });
+  const fb = document.getElementById('w-feedback');
+  if (isCorrect) {
+    btn.classList.add('correct');
+    wCorrect++; wStreak++;
+    fb.textContent = wStreak >= 5 ? '🔥 ' + wStreak + '-streak!' : wStreak >= 3 ? '🔥 Streak of ' + wStreak + '!' : '✓ Correct!';
+    fb.className   = 'w-feedback ok';
+  } else {
+    btn.classList.add('wrong');
+    wStreak = 0;
+    fb.textContent = '✗ The answer is: ' + wCurrent.e;
+    fb.className   = 'w-feedback bad';
+  }
+  wUpdateScores();
+  if (wShowMeaning) {
+    const mr = document.getElementById('w-meaning-ribbon');
+    mr.innerHTML = '<b>' + wCurrent.h + '</b> (' + wCurrent.r + ') — ' + wCurrent.e;
+    mr.classList.add('show');
+  }
+  document.getElementById('w-next-btn').style.display = 'block';
+}
+
+window.wNext = function() {
+  wIdx++;
+  if (wIdx >= wQueue.length) {
+    document.getElementById('w-prog-fill').style.width = '100%';
+    document.getElementById('w-prog-txt').textContent  = wQueue.length + ' / ' + wQueue.length;
+    wShowEnd();
+  } else {
+    wShowQuestion();
+  }
+};
+
+function wShowEnd() {
+  document.getElementById('w-stage').style.display = 'none';
+  document.getElementById('w-options').style.display = 'none';
+  document.getElementById('w-next-btn').style.display = 'none';
+  document.getElementById('w-feedback').textContent = '';
+  const pct = Math.round(wCorrect / wTotal * 100) || 0;
+  const em  = pct >= 90 ? '🌟' : pct >= 70 ? '👍' : pct >= 50 ? '🙂' : '📚';
+  const end = document.getElementById('w-end');
+  end.style.display = 'block';
+  end.innerHTML = `
+    <div class="w-end">
+      <div class="w-end-emoji">${em}</div>
+      <h2>Round complete</h2>
+      <p>${wCorrect} / ${wTotal} correct &nbsp;·&nbsp; ${pct}%</p>
+      <button id="w-restart-btn" onclick="wRestart()">Play again</button>
+    </div>`;
+}
+
+window.wRestart = function() {
+  wCorrect = 0; wStreak = 0; wTotal = 0;
+  wUpdateScores();
+  wBuildQueue();
+  wShowQuestion();
+};
+
+wBuildTabs();
+wBuildQueue();
+wShowQuestion();
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     APP 4 SCRIPT – SENTENCES (Hindi & Sanskrit, IAST reveal)
+══════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+const SENTENCES = [
+  // ── Hindi: greetings ──
+  {h:'नमस्ते।', r:'namaste.', e:'Hello / greetings (lit. "I bow to you").', lang:'hindi', c:'greetings'},
+  {h:'आप कैसे हैं?', r:'āp kaise haiṃ?', e:'How are you? (formal)', lang:'hindi', c:'greetings'},
+  {h:'मैं ठीक हूँ।', r:'maiṃ ṭhīk hūँ.', e:'I am fine.', lang:'hindi', c:'greetings'},
+  {h:'धन्यवाद।', r:'dhanyavād.', e:'Thank you.', lang:'hindi', c:'greetings'},
+  {h:'कोई बात नहीं।', r:'koī bāt nahīṃ.', e:'No problem / never mind.', lang:'hindi', c:'greetings'},
+  {h:'फिर मिलेंगे।', r:'phir mileṅge.', e:'See you again.', lang:'hindi', c:'greetings'},
+  {h:'शुभ रात्रि।', r:'śubh rātri.', e:'Good night.', lang:'hindi', c:'greetings'},
+  {h:'सुप्रभात।', r:'suprabhāt.', e:'Good morning.', lang:'hindi', c:'greetings'},
+  // ── Hindi: questions ──
+  {h:'आपका नाम क्या है?', r:'āpkā nām kyā hai?', e:'What is your name?', lang:'hindi', c:'questions'},
+  {h:'आप कहाँ से हैं?', r:'āp kahāṃ se haiṃ?', e:'Where are you from?', lang:'hindi', c:'questions'},
+  {h:'क्या आप अंग्रेज़ी बोलते हैं?', r:'kyā āp aṅgrezī bolte haiṃ?', e:'Do you speak English?', lang:'hindi', c:'questions'},
+  {h:'समय क्या हुआ है?', r:'samay kyā huā hai?', e:'What time is it?', lang:'hindi', c:'questions'},
+  {h:'आज कौन सा दिन है?', r:'āj kaun sā din hai?', e:'What day is it today?', lang:'hindi', c:'questions'},
+  {h:'क्या तुम मेरे साथ चलोगे?', r:'kyā tum mere sāth caloge?', e:'Will you come with me?', lang:'hindi', c:'questions'},
+  {h:'तुम कहाँ जा रहे हो?', r:'tum kahāṃ jā rahe ho?', e:'Where are you going?', lang:'hindi', c:'questions'},
+  // ── Hindi: identity ──
+  {h:'मेरा नाम राम है।', r:'merā nām rām hai.', e:'My name is Ram.', lang:'hindi', c:'identity'},
+  {h:'मैं भारत से हूँ।', r:'maiṃ bhārat se hūँ.', e:'I am from India.', lang:'hindi', c:'identity'},
+  {h:'वह बहुत मेहनती है।', r:'vah bahut mehnatī hai.', e:'He/she is very hardworking.', lang:'hindi', c:'identity'},
+  {h:'आज मेरा जन्मदिन है।', r:'āj merā janmadin hai.', e:'Today is my birthday.', lang:'hindi', c:'identity'},
+  {h:'यह किताब मेरी है।', r:'yah kitāb merī hai.', e:'This book is mine.', lang:'hindi', c:'identity'},
+  {h:'वह मेरा दोस्त है।', r:'vah merā dost hai.', e:'He is my friend.', lang:'hindi', c:'identity'},
+  {h:'भारत की राजधानी दिल्ली है।', r:'bhārat kī rājdhānī dillī hai.', e:'The capital of India is Delhi.', lang:'hindi', c:'identity'},
+  {h:'यह मेरा घर है।', r:'yah merā ghar hai.', e:'This is my house.', lang:'hindi', c:'identity'},
+  // ── Hindi: education ──
+  {h:'मुझे हिंदी नहीं आती।', r:'mujhe hindī nahīṃ ātī.', e:'I don\u2019t know Hindi.', lang:'hindi', c:'education'},
+  {h:'मुझे हिंदी सीखनी है।', r:'mujhe hindī sīkhnī hai.', e:'I want to learn Hindi.', lang:'hindi', c:'education'},
+  {h:'यह शब्द कठिन है।', r:'yah śabd kaṭhin hai.', e:'This word is difficult.', lang:'hindi', c:'education'},
+  {h:'कृपया धीरे बोलिए।', r:'kṛpayā dhīre boliye.', e:'Please speak slowly.', lang:'hindi', c:'education'},
+  {h:'मुझे समझ नहीं आया।', r:'mujhe samajh nahīṃ āyā.', e:'I didn\u2019t understand.', lang:'hindi', c:'education'},
+  {h:'एक बार फिर से बोलिए।', r:'ek bār phir se boliye.', e:'Please say it once more.', lang:'hindi', c:'education'},
+  {h:'मैं स्कूल जाता हूँ।', r:'maiṃ skūl jātā hūँ.', e:'I go to school.', lang:'hindi', c:'education'},
+  {h:'वह पढ़ाई कर रही है।', r:'vah paṛhāī kar rahī hai.', e:'She is studying.', lang:'hindi', c:'education'},
+  // ── Hindi: shopping ──
+  {h:'यह कितने का है?', r:'yah kitne kā hai?', e:'How much does this cost?', lang:'hindi', c:'shopping'},
+  {h:'यह बहुत महँगा है।', r:'yah bahut mahaṅgā hai.', e:'This is very expensive.', lang:'hindi', c:'shopping'},
+  {h:'थोड़ा सस्ता कर दीजिए।', r:'thoṛā sastā kar dījie.', e:'Please make it a little cheaper.', lang:'hindi', c:'shopping'},
+  // ── Hindi: daily life ──
+  {h:'मुझे पानी चाहिए।', r:'mujhe pānī cāhie.', e:'I need water.', lang:'hindi', c:'daily'},
+  {h:'मुझे भूख लगी है।', r:'mujhe bhūkh lagī hai.', e:'I am hungry.', lang:'hindi', c:'daily'},
+  {h:'मुझे प्यास लगी है।', r:'mujhe pyās lagī hai.', e:'I am thirsty.', lang:'hindi', c:'daily'},
+  {h:'मुझे माफ़ करें।', r:'mujhe māf kareṃ.', e:'Excuse me / forgive me.', lang:'hindi', c:'daily'},
+  {h:'कृपया मेरी मदद करें।', r:'kṛpayā merī madad kareṃ.', e:'Please help me.', lang:'hindi', c:'daily'},
+  {h:'मुझे नींद आ रही है।', r:'mujhe nīṃd ā rahī hai.', e:'I am feeling sleepy.', lang:'hindi', c:'daily'},
+  {h:'हमें जल्दी करनी चाहिए।', r:'hameṃ jaldī karnī cāhie.', e:'We should hurry.', lang:'hindi', c:'daily'},
+  {h:'आज छुट्टी है।', r:'āj chuṭṭī hai.', e:'Today is a holiday.', lang:'hindi', c:'daily'},
+  {h:'मुझे थोड़ा समय चाहिए।', r:'mujhe thoṛā samay cāhie.', e:'I need a little time.', lang:'hindi', c:'daily'},
+  {h:'मैं जल्दी वापस आऊँगा।', r:'maiṃ jaldī vāpas āūँgā.', e:'I will come back soon.', lang:'hindi', c:'daily'},
+  {h:'सुबह जल्दी उठो।', r:'subah jaldī uṭho.', e:'Wake up early in the morning.', lang:'hindi', c:'daily'},
+  {h:'रात को जल्दी सो जाओ।', r:'rāt ko jaldī so jāo.', e:'Go to sleep early at night.', lang:'hindi', c:'daily'},
+  // ── Hindi: food ──
+  {h:'यह बहुत स्वादिष्ट है।', r:'yah bahut svādiṣṭ hai.', e:'This is very delicious.', lang:'hindi', c:'food'},
+  {h:'मुझे भारतीय खाना बहुत पसंद है।', r:'mujhe bhāratīy khānā bahut pasand hai.', e:'I really like Indian food.', lang:'hindi', c:'food'},
+  // ── Hindi: travel ──
+  {h:'यह रास्ता कहाँ जाता है?', r:'yah rāstā kahāṃ jātā hai?', e:'Where does this road go?', lang:'hindi', c:'travel'},
+  {h:'स्टेशन कहाँ है?', r:'sṭeśan kahāṃ hai?', e:'Where is the station?', lang:'hindi', c:'travel'},
+  {h:'मुझे टैक्सी चाहिए।', r:'mujhe ṭaiksī cāhie.', e:'I need a taxi.', lang:'hindi', c:'travel'},
+  {h:'मैं बाज़ार जा रहा हूँ।', r:'maiṃ bāzār jā rahā hūँ.', e:'I am going to the market.', lang:'hindi', c:'travel'},
+  {h:'क्या यह ट्रेन दिल्ली जाती है?', r:'kyā yah ṭren dillī jātī hai?', e:'Does this train go to Delhi?', lang:'hindi', c:'travel'},
+  {h:'मुझे टिकट चाहिए।', r:'mujhe ṭikaṭ cāhie.', e:'I need a ticket.', lang:'hindi', c:'travel'},
+  // ── Hindi: weather ──
+  {h:'आज मौसम अच्छा है।', r:'āj mausam acchā hai.', e:'The weather is nice today.', lang:'hindi', c:'weather'},
+  {h:'आज बहुत गर्मी है।', r:'āj bahut garmī hai.', e:'It is very hot today.', lang:'hindi', c:'weather'},
+  {h:'बारिश हो रही है।', r:'bāriś ho rahī hai.', e:'It is raining.', lang:'hindi', c:'weather'},
+  // ── Hindi: family ──
+  {h:'मेरा परिवार बड़ा है।', r:'merā parivār baṛā hai.', e:'My family is big.', lang:'hindi', c:'family'},
+  {h:'यह मेरी बहन है।', r:'yah merī bahan hai.', e:'This is my sister.', lang:'hindi', c:'family'},
+  {h:'वह मेरा भाई है।', r:'vah merā bhāī hai.', e:'He is my brother.', lang:'hindi', c:'family'},
+  {h:'मेरे माता-पिता दिल्ली में रहते हैं।', r:'mere mātā-pitā dillī meṃ rahte haiṃ.', e:'My parents live in Delhi.', lang:'hindi', c:'family'},
+  // ── Hindi: emotions ──
+  {h:'मुझे किताबें पढ़ना पसंद है।', r:'mujhe kitābeṃ paṛhnā pasand hai.', e:'I like reading books.', lang:'hindi', c:'emotions'},
+  {h:'मुझे संगीत सुनना अच्छा लगता है।', r:'mujhe saṅgīt sunnā acchā lagtā hai.', e:'I like listening to music.', lang:'hindi', c:'emotions'},
+  {h:'सब कुछ ठीक हो जाएगा।', r:'sab kuch ṭhīk ho jāegā.', e:'Everything will be fine.', lang:'hindi', c:'emotions'},
+  {h:'मैं तुमसे बहुत प्यार करता हूँ।', r:'maiṃ tumse bahut pyār kartā hūँ.', e:'I love you very much.', lang:'hindi', c:'emotions'},
+  {h:'सब लोग खुश हैं।', r:'sab log khuś haiṃ.', e:'Everyone is happy.', lang:'hindi', c:'emotions'},
+  {h:'यह मेरी ज़िंदगी है।', r:'yah merī zindagī hai.', e:'This is my life.', lang:'hindi', c:'emotions'},
+  // ── Hindi: blessings ──
+  {h:'जन्मदिन मुबारक हो!', r:'janmadin mubārak ho!', e:'Happy birthday!', lang:'hindi', c:'blessings'},
+  {h:'दिवाली की शुभकामनाएँ।', r:'divālī kī śubhkāmnāeṃ.', e:'Best wishes for Diwali.', lang:'hindi', c:'blessings'},
+  {h:'होली की हार्दिक शुभकामनाएँ।', r:'holī kī hārdik śubhkāmnāeṃ.', e:'Warm wishes for Holi.', lang:'hindi', c:'blessings'},
+  // ── Hindi: work ──
+  {h:'मुझे नौकरी चाहिए।', r:'mujhe naukrī cāhie.', e:'I need a job.', lang:'hindi', c:'work'},
+  {h:'वह डॉक्टर बनना चाहता है।', r:'vah ḍākṭar bannā cāhtā hai.', e:'He wants to become a doctor.', lang:'hindi', c:'work'},
+  // ── Hindi: nature ──
+  {h:'यह जगह बहुत सुंदर है।', r:'yah jagah bahut sundar hai.', e:'This place is very beautiful.', lang:'hindi', c:'nature'},
+  {h:'हिमालय बहुत ऊँचे पहाड़ हैं।', r:'himālay bahut ūँce pahāṛ haiṃ.', e:'The Himalayas are very tall mountains.', lang:'hindi', c:'nature'},
+  {h:'गंगा एक पवित्र नदी है।', r:'gaṅgā ek pavitr nadī hai.', e:'The Ganges is a sacred river.', lang:'hindi', c:'nature'},
+
+  // ── Sanskrit: wisdom / classical lines ──
+  {h:'सत्यमेव जयते।', r:'satyam eva jayate.', e:'Truth alone triumphs. (India\u2019s national motto, from the Mundaka Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'वसुधैव कुटुम्बकम्।', r:'vasudhaiva kuṭumbakam.', e:'The whole world is one family.', lang:'sanskrit', c:'wisdom'},
+  {h:'अहिंसा परमो धर्मः।', r:'ahiṃsā paramo dharmaḥ.', e:'Non-violence is the highest duty.', lang:'sanskrit', c:'wisdom'},
+  {h:'विद्या ददाति विनयम्।', r:'vidyā dadāti vinayam.', e:'Knowledge gives humility.', lang:'sanskrit', c:'wisdom'},
+  {h:'योगः कर्मसु कौशलम्।', r:'yogaḥ karmasu kauśalam.', e:'Yoga is skill in action. (Bhagavad Gītā 2.50)', lang:'sanskrit', c:'wisdom'},
+  {h:'अतिथि देवो भव।', r:'atithi devo bhava.', e:'Be one for whom the guest is a god. (Taittirīya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'मातृ देवो भव।', r:'mātṛ devo bhava.', e:'Be one for whom the mother is a god.', lang:'sanskrit', c:'wisdom'},
+  {h:'पितृ देवो भव।', r:'pitṛ devo bhava.', e:'Be one for whom the father is a god.', lang:'sanskrit', c:'wisdom'},
+  {h:'आचार्य देवो भव।', r:'ācārya devo bhava.', e:'Be one for whom the teacher is a god.', lang:'sanskrit', c:'wisdom'},
+  {h:'उत्तिष्ठत जाग्रत प्राप्य वरान्निबोधत।', r:'uttiṣṭhata jāgrata prāpya varān nibodhata.', e:'Arise, awake, and stop not till the goal is reached. (Kaṭha Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'यत्र नार्यस्तु पूज्यन्ते रमन्ते तत्र देवताः।', r:'yatra nāryas tu pūjyante ramante tatra devatāḥ.', e:'Where women are honoured, there the gods rejoice. (Manusmṛti)', lang:'sanskrit', c:'wisdom'},
+  {h:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।', r:'karmaṇy evādhikāras te mā phaleṣu kadācana.', e:'Your right is to action alone, never to its fruits. (Bhagavad Gītā 2.47)', lang:'sanskrit', c:'wisdom'},
+  {h:'सर्वं खल्विदं ब्रह्म।', r:'sarvaṃ khalv idaṃ brahma.', e:'All this, verily, is Brahman. (Chāndogya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'तत्त्वमसि।', r:'tat tvam asi.', e:'Thou art that. (Chāndogya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'अहं ब्रह्मास्मि।', r:'ahaṃ brahmāsmi.', e:'I am Brahman. (Bṛhadāraṇyaka Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'सत्यं वद।', r:'satyaṃ vada.', e:'Speak the truth. (Taittirīya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'धर्मं चर।', r:'dharmaṃ cara.', e:'Practise righteousness. (Taittirīya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'स्वाध्यायान्मा प्रमदः।', r:'svādhyāyān mā pramadaḥ.', e:'Do not neglect your own study. (Taittirīya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'न भूतो न भविष्यति।', r:'na bhūto na bhaviṣyati.', e:'Never happened before, nor will it happen again.', lang:'sanskrit', c:'wisdom'},
+  {h:'यदा यदा हि धर्मस्य ग्लानिर्भवति भारत।', r:'yadā yadā hi dharmasya glānir bhavati bhārata.', e:'Whenever righteousness declines, O Bhārata... (Bhagavad Gītā 4.7)', lang:'sanskrit', c:'wisdom'},
+  {h:'मन एव मनुष्याणां कारणं बन्धमोक्षयोः।', r:'mana eva manuṣyāṇāṃ kāraṇaṃ bandha-mokṣayoḥ.', e:'The mind alone is the cause of bondage and liberation for people.', lang:'sanskrit', c:'wisdom'},
+  {h:'अन्नं ब्रह्म।', r:'annaṃ brahma.', e:'Food is Brahman, the divine. (Taittirīya Upanishad)', lang:'sanskrit', c:'wisdom'},
+  {h:'न हि ज्ञानेन सदृशं पवित्रमिह विद्यते।', r:'na hi jñānena sadṛśaṃ pavitram iha vidyate.', e:'Nothing in this world purifies like knowledge. (Bhagavad Gītā 4.38)', lang:'sanskrit', c:'wisdom'},
+  {h:'शरीरमाद्यं खलु धर्मसाधनम्।', r:'śarīram ādyaṃ khalu dharma-sādhanam.', e:'The body is indeed the foremost instrument of fulfilling one\u2019s duty. (Kālidāsa)', lang:'sanskrit', c:'wisdom'},
+  {h:'विद्या विनयेन शोभते।', r:'vidyā vinayena śobhate.', e:'Knowledge is made beautiful by humility.', lang:'sanskrit', c:'wisdom'},
+  {h:'संघे शक्तिः कलौ युगे।', r:'saṅghe śaktiḥ kalau yuge.', e:'In this age, strength lies in unity.', lang:'sanskrit', c:'wisdom'},
+  {h:'जननी जन्मभूमिश्च स्वर्गादपि गरीयसी।', r:'jananī janmabhūmiś ca svargād api garīyasī.', e:'Mother and motherland are greater even than heaven. (Rāmāyaṇa)', lang:'sanskrit', c:'wisdom'},
+  {h:'क्षणे क्षणे यन्नवतामुपैति तदेव रूपं रमणीयतायाः।', r:'kṣaṇe kṣaṇe yan navatām upaiti tad eva rūpaṃ ramaṇīyatāyāḥ.', e:'That which renews itself every moment — that alone is the true form of beauty. (Kālidāsa)', lang:'sanskrit', c:'wisdom'},
+  {h:'न त्वहं कामये राज्यम्।', r:'na tvahaṃ kāmaye rājyam.', e:'I do not desire a kingdom.', lang:'sanskrit', c:'wisdom'},
+  {h:'तदात्मानं सृजाम्यहम्।', r:'tadātmānaṃ sṛjāmy aham.', e:'Then I manifest myself. (Bhagavad Gītā 4.7)', lang:'sanskrit', c:'wisdom'},
+  // ── Sanskrit: blessings / mantras ──
+  {h:'सर्वे भवन्तु सुखिनः।', r:'sarve bhavantu sukhinaḥ.', e:'May all beings be happy.', lang:'sanskrit', c:'blessings'},
+  {h:'ॐ शान्तिः शान्तिः शान्तिः।', r:'oṃ śāntiḥ śāntiḥ śāntiḥ.', e:'Om, peace, peace, peace.', lang:'sanskrit', c:'blessings'},
+  {h:'असतो मा सद्गमय।', r:'asato mā sad gamaya.', e:'Lead me from untruth to truth. (Bṛhadāraṇyaka Upanishad)', lang:'sanskrit', c:'blessings'},
+  {h:'तमसो मा ज्योतिर्गमय।', r:'tamaso mā jyotir gamaya.', e:'Lead me from darkness to light.', lang:'sanskrit', c:'blessings'},
+  {h:'मृत्योर्मा अमृतं गमय।', r:'mṛtyor mā amṛtaṃ gamaya.', e:'Lead me from death to immortality.', lang:'sanskrit', c:'blessings'},
+];
+
+const S_CAT_META = {
+  greetings: {label:'Greetings',       emoji:'🙏'},
+  questions: {label:'Questions',       emoji:'❓'},
+  identity:  {label:'About Me',        emoji:'🪪'},
+  education: {label:'Learning',        emoji:'📖'},
+  shopping:  {label:'Shopping',        emoji:'🛍️'},
+  daily:     {label:'Daily Life',      emoji:'🏠'},
+  food:      {label:'Food',            emoji:'🍛'},
+  travel:    {label:'Travel',          emoji:'🚉'},
+  weather:   {label:'Weather',         emoji:'🌦️'},
+  family:    {label:'Family',          emoji:'👨‍👩‍👧'},
+  emotions:  {label:'Feelings',        emoji:'❤️'},
+  blessings: {label:'Blessings',       emoji:'✨'},
+  work:      {label:'Work',            emoji:'💼'},
+  nature:    {label:'Nature',          emoji:'🌿'},
+  wisdom:    {label:'Sanskrit Wisdom', emoji:'🕉️'},
+};
+
+let sActiveCats = Object.keys(S_CAT_META);
+let sLangFilter = 'all';
+let sQueue = [], sIdx = 0, sCurrent = null;
+
+function sShuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+
+function sPool() {
+  return SENTENCES.filter(s => sActiveCats.includes(s.c) && (sLangFilter === 'all' || s.lang === sLangFilter));
+}
+
+function sBuildQueue(shuffled) {
+  const pool = sPool();
+  sQueue = shuffled ? sShuffle(pool) : pool;
+  sIdx = 0;
+}
+
+function sBuildTabs() {
+  const el = document.getElementById('s-cat-tabs');
+  el.innerHTML = '';
+  for (const [k, v] of Object.entries(S_CAT_META)) {
+    const btn = document.createElement('button');
+    btn.className = 's-tab' + (sActiveCats.includes(k) ? ' active' : '');
+    btn.textContent = v.emoji + ' ' + v.label;
+    btn.title = v.label;
+    btn.onclick = () => sToggleCat(k);
+    el.appendChild(btn);
+  }
+}
+
+function sToggleCat(k) {
+  if (sActiveCats.includes(k)) {
+    if (sActiveCats.length === 1) return;
+    sActiveCats = sActiveCats.filter(x => x !== k);
+  } else {
+    sActiveCats.push(k);
+  }
+  sBuildTabs();
+  sBuildQueue(false);
+  sShowCard();
+}
+
+function sSetLangFilter(lang) {
+  sLangFilter = lang;
+  document.querySelectorAll('.s-lang-btn').forEach(b => {
+    b.classList.remove('active-all', 'active-hindi', 'active-sanskrit');
+    if (b.dataset.lang === lang) b.classList.add('active-' + lang);
+  });
+  sBuildQueue(false);
+  sShowCard();
+}
+
+document.querySelectorAll('.s-lang-btn').forEach(b => {
+  b.addEventListener('click', () => sSetLangFilter(b.dataset.lang));
+});
+
+function sShowCard() {
+  if (sQueue.length === 0) {
+    document.getElementById('s-deva').textContent = 'No sentences match these filters.';
+    document.getElementById('s-lang-badge').textContent = '—';
+    document.getElementById('s-cat-badge').textContent = '—';
+    document.getElementById('s-iast-reveal').textContent = '';
+    document.getElementById('s-iast-reveal').classList.remove('show');
+    document.getElementById('s-meaning').textContent = '';
+    document.getElementById('s-prog-txt').textContent = '0 / 0';
+    document.getElementById('s-prog-fill').style.width = '0%';
+    return;
+  }
+  if (sIdx < 0) sIdx = sQueue.length - 1;
+  if (sIdx >= sQueue.length) sIdx = 0;
+
+  sCurrent = sQueue[sIdx];
+
+  const badge = document.getElementById('s-lang-badge');
+  badge.textContent = sCurrent.lang === 'sanskrit' ? 'Sanskrit' : 'Hindi';
+  badge.className = 's-lang-badge ' + sCurrent.lang;
+
+  document.getElementById('s-cat-badge').textContent = S_CAT_META[sCurrent.c].emoji + ' ' + S_CAT_META[sCurrent.c].label;
+  document.getElementById('s-deva').textContent = sCurrent.h;
+  document.getElementById('s-meaning').innerHTML = '<b>Meaning:</b> ' + sCurrent.e;
+
+  const reveal = document.getElementById('s-iast-reveal');
+  reveal.textContent = '';
+  reveal.classList.remove('show');
+  const btn = document.getElementById('s-iast-btn');
+  btn.classList.remove('revealed');
+  btn.textContent = 'IAST';
+
+  document.getElementById('s-prog-txt').textContent = (sIdx + 1) + ' / ' + sQueue.length;
+  document.getElementById('s-prog-fill').style.width = ((sIdx + 1) / sQueue.length * 100) + '%';
+}
+
+window.sRevealIAST = function() {
+  const reveal = document.getElementById('s-iast-reveal');
+  const btn = document.getElementById('s-iast-btn');
+  const isShown = reveal.classList.contains('show');
+  if (isShown) {
+    reveal.classList.remove('show');
+    btn.classList.remove('revealed');
+    btn.textContent = 'IAST';
+  } else {
+    reveal.textContent = sCurrent.r;
+    reveal.classList.add('show');
+    btn.classList.add('revealed');
+    btn.textContent = 'Hide IAST';
+  }
+};
+
+window.sNext = function() { sIdx++; sShowCard(); };
+window.sPrev = function() { sIdx--; sShowCard(); };
+window.sShuffleDeck = function() { sBuildQueue(true); sShowCard(); };
+
+sBuildTabs();
+sBuildQueue(true);
+sShowCard();
+})();
+</script>
+</body>
+</html>
