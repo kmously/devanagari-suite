@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hindi · Devanagari Suite</title>
+<title>Hindi · Devanagari &amp; Sanskrit Suite</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -68,12 +68,16 @@ body {
   padding: 0;
 }
 
-/* ── mode switcher bar ── */
-.mode-bar {
+/* ── sticky header wrapper (holds mother bar + script sub-bar) ── */
+.sticky-header {
   position: sticky;
   top: 0;
   z-index: 100;
   background: var(--surface-0);
+}
+
+/* ── mode switcher bar ── */
+.mode-bar {
   border-bottom: 0.5px solid var(--border-strong);
   padding: 10px 1rem;
   display: flex;
@@ -81,6 +85,10 @@ body {
   gap: 6px;
   flex-wrap: wrap;
 }
+
+/* ── mother mode panels (Script vs Sanskrit Grammar) ── */
+.mother-panel { display: none; }
+.mother-panel.visible { display: block; }
 
 .mode-bar-label {
   font-size: 11px;
@@ -585,18 +593,389 @@ body {
   transition: background 0.15s; font-family: inherit;
 }
 .s-nav-btn:hover { background: var(--lift); }
+
+/* ═══════════════════════════════════════════════════════════
+   MOTHER MODE – SANSKRIT GRAMMAR (cases + conjugations)
+   All custom properties below are scoped to #grammar-scope so
+   they never leak into / collide with the script-app variables
+   (--ink, --card, --border are reused with different values).
+═══════════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Noto+Serif+Devanagari:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+#grammar-scope{
+  --parchment:#EFE3C3;
+  --parchment-deep:#E4D5A8;
+  --card:#F8F1DC;
+  --ink:#3E1216;
+  --ink-soft:#6E3B34;
+  --gold:#B9812A;
+  --gold-deep:#8C611D;
+  --teal:#1F5C52;
+  --teal-bg:#DCEAE4;
+  --terra:#A63A2C;
+  --terra-bg:#F3DAD2;
+  --border:#C9AF74;
+  --shadow: 0 10px 30px rgba(62,18,22,0.14);
+
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at top left, #F5E9C9 0%, transparent 55%),
+    radial-gradient(ellipse at bottom right, #E6D5A0 0%, transparent 55%),
+    var(--parchment);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 16px;
+}
+
+.stage{
+  width:100%;
+  max-width:640px;
+}
+
+.masthead{
+  text-align:center;
+  margin-bottom:22px;
+}
+.masthead .eyebrow{
+  font-family:'Noto Serif Devanagari',serif;
+  font-size:15px;
+  letter-spacing:0.14em;
+  color:var(--gold-deep);
+  margin-bottom:4px;
+}
+.masthead h1{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-style:italic;
+  font-size:clamp(28px,6vw,38px);
+  margin:0 0 6px 0;
+  color:var(--ink);
+}
+.masthead p{
+  font-size:14px;
+  color:var(--ink-soft);
+  margin:0;
+}
+
+.leaf{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  position:relative;
+  padding:30px 28px 26px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(185,129,42,0.05) 0px,
+    rgba(185,129,42,0.05) 1px,
+    transparent 1px,
+    transparent 27px
+  );
+}
+.leaf::before, .leaf::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:46px;
+  height:6px;
+  border-radius:4px;
+  background:var(--gold);
+  opacity:0.55;
+}
+.leaf::before{ top:-3px; }
+.leaf::after{ bottom:-3px; }
+
+/* ---------- Mode select screen ---------- */
+.modes{
+  display:grid;
+  gap:14px;
+}
+.mode-card{
+  text-align:left;
+  width:100%;
+  border:1px solid var(--border);
+  background:var(--parchment);
+  border-radius:14px;
+  padding:18px 20px;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.mode-card:hover{ background:#fff7e4; transform:translateY(-2px); box-shadow:0 8px 20px rgba(62,18,22,0.10); }
+.mode-card:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+.mode-card .mtitle{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700;
+  font-size:22px;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+}
+.mode-card .mtitle .dev{ font-family:'Noto Serif Devanagari',serif; color:var(--gold-deep); font-size:20px; }
+.mode-card .mdesc{ font-size:13.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5; }
+
+/* ---------- Progress bead string ---------- */
+.beads{
+  display:flex;
+  align-items:center;
+  gap:0;
+  margin-bottom:22px;
+  padding:0 2px;
+}
+.bead-wrap{
+  display:flex;
+  align-items:center;
+  flex:1;
+}
+.bead{
+  width:24px;height:24px;
+  border-radius:50%;
+  border:1.5px solid var(--border);
+  background:var(--parchment);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Noto Serif Devanagari',serif;
+  font-size:12px;
+  color:var(--ink-soft);
+  flex-shrink:0;
+  transition:background .2s ease, color .2s ease, border-color .2s ease;
+}
+.bead.done{ background:var(--gold); border-color:var(--gold-deep); color:#fff; }
+.bead.current{ border-color:var(--gold-deep); box-shadow:0 0 0 3px rgba(185,129,42,0.22); }
+.cord{
+  height:1.5px;
+  background:var(--border);
+  flex:1;
+  margin:0 -1px;
+}
+
+/* ---------- Question ---------- */
+.q-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.q-tag{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:0.08em;
+  color:var(--gold-deep);
+  font-weight:600;
+}
+.score-pill{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  font-variant-numeric:tabular-nums;
+}
+
+.sentence{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(22px,5vw,27px);
+  font-weight:600;
+  line-height:1.4;
+  margin:10px 0 6px;
+  color:var(--ink);
+}
+.sentence .target{
+  color:var(--terra);
+  border-bottom:2px solid var(--terra);
+  padding-bottom:1px;
+  font-style:italic;
+}
+.instruction{
+  font-size:13.5px;
+  color:var(--ink-soft);
+  margin-bottom:14px;
+}
+
+.sa-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:none;
+  border:1px dashed var(--border);
+  color:var(--gold-deep);
+  font-family:'Inter',sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+  padding:7px 13px;
+  border-radius:999px;
+  cursor:pointer;
+  margin-bottom:16px;
+  transition:background .15s ease, border-color .15s ease;
+}
+.sa-toggle:hover{ background:var(--parchment-deep); }
+.sa-toggle:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+
+.sa-panel{
+  display:none;
+  background:var(--parchment-deep);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px 18px;
+  margin:-4px 0 18px;
+}
+.sa-panel.open{ display:block; }
+.sa-panel .sa-text{
+  font-family:'Noto Serif Devanagari',serif;
+  font-size:20px;
+  color:var(--ink);
+  line-height:1.6;
+}
+.sa-panel .sa-note{
+  font-size:11.5px;
+  color:var(--ink-soft);
+  font-style:italic;
+  margin-top:6px;
+}
+
+.options{
+  display:grid;
+  gap:10px;
+}
+.opt{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  width:100%;
+  text-align:left;
+  padding:14px 18px;
+  border-radius:12px;
+  border:1.5px solid var(--border);
+  background:var(--parchment);
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:background .15s ease, border-color .15s ease, transform .1s ease;
+}
+.opt:hover:not(:disabled){ background:#fff7e4; transform:translateY(-1px); }
+.opt:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+.opt .dev{
+  font-family:'Noto Serif Devanagari',serif;
+  font-size:22px;
+  color:var(--ink);
+}
+.opt .tr{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  font-style:italic;
+}
+.opt .left{ display:flex; flex-direction:column; gap:2px; }
+.opt .mark{ font-size:18px; width:22px; text-align:center; flex-shrink:0; }
+
+.opt.correct{ background:var(--teal-bg); border-color:var(--teal); }
+.opt.correct .dev,.opt.correct .tr{ color:var(--teal); }
+.opt.wrong{ background:var(--terra-bg); border-color:var(--terra); }
+.opt.wrong .dev,.opt.wrong .tr{ color:var(--terra); }
+.opt:disabled{ cursor:default; }
+.opt:disabled:not(.correct):not(.wrong){ opacity:0.55; }
+
+.feedback{
+  margin-top:18px;
+  padding:14px 16px;
+  border-radius:12px;
+  font-size:13.5px;
+  line-height:1.55;
+  display:none;
+}
+.feedback.show{ display:block; }
+.feedback.good{ background:var(--teal-bg); color:var(--teal); }
+.feedback.bad{ background:var(--terra-bg); color:var(--terra); }
+.feedback b{ font-family:'Noto Serif Devanagari',serif; font-weight:600; }
+
+.nextbar{
+  margin-top:18px;
+  display:flex;
+  justify-content:flex-end;
+}
+.btn{
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:14px;
+  padding:11px 22px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  background:var(--ink);
+  color:var(--parchment);
+  transition:background .15s ease, transform .1s ease;
+}
+.btn:hover{ background:var(--ink-soft); transform:translateY(-1px); }
+.btn:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+.btn.ghost{
+  background:transparent;
+  color:var(--ink);
+  border:1.5px solid var(--border);
+}
+.btn.ghost:hover{ background:var(--parchment); }
+
+/* ---------- Results ---------- */
+.results{ text-align:center; }
+.results .big{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-weight:700;
+  font-size:44px;
+  color:var(--gold-deep);
+  margin:6px 0;
+}
+.results .verdict{
+  font-size:15px;
+  color:var(--ink-soft);
+  margin-bottom:22px;
+}
+.results-actions{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.back-link{
+  display:block;
+  text-align:center;
+  margin-top:14px;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  background:none;
+  border:none;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.back-link:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
 </style>
 </head>
 <body>
 
-<!-- ── mode switcher ── -->
-<div class="mode-bar">
-  <span class="mode-bar-label">Mode</span>
-  <button class="mode-btn active" onclick="switchMode('letters')" id="btn-letters">Script · Letters</button>
-  <button class="mode-btn" onclick="switchMode('conjuncts')" id="btn-conjuncts">Script · Conjuncts</button>
-  <button class="mode-btn" onclick="switchMode('words')" id="btn-words">Hindi Words</button>
-  <button class="mode-btn" onclick="switchMode('sentences')" id="btn-sentences">Sentences</button>
+<!-- ── sticky header: mother-mode switcher + (when in Script mode) the script sub-mode switcher ── -->
+<div class="sticky-header">
+  <div class="mode-bar" id="mother-bar">
+    <span class="mode-bar-label">App</span>
+    <button class="mode-btn active" onclick="switchMotherMode('script')" id="mbtn-script">Script</button>
+    <button class="mode-btn" onclick="switchMotherMode('grammar')" id="mbtn-grammar">Sanskrit Grammar</button>
+  </div>
+
+  <!-- ── script sub-mode switcher (unchanged, just relocated into the sticky header) ── -->
+  <div class="mode-bar" id="script-mode-bar">
+    <span class="mode-bar-label">Mode</span>
+    <button class="mode-btn active" onclick="switchMode('letters')" id="btn-letters">Script · Letters</button>
+    <button class="mode-btn" onclick="switchMode('conjuncts')" id="btn-conjuncts">Script · Conjuncts</button>
+    <button class="mode-btn" onclick="switchMode('words')" id="btn-words">Hindi Words</button>
+    <button class="mode-btn" onclick="switchMode('sentences')" id="btn-sentences">Sentences</button>
+  </div>
 </div>
+
+<!-- ══════════════════════ MOTHER PANEL: SCRIPT ══════════════════════ -->
+<div class="mother-panel visible" id="mother-panel-script">
 
 <!-- ══════════════════════ PANEL 1 – LETTERS ══════════════════════ -->
 <div class="panel visible" id="panel-letters">
@@ -773,6 +1152,25 @@ body {
 </div>
 </div>
 
+</div>
+<!-- ══════════════════════ END MOTHER PANEL: SCRIPT ══════════════════════ -->
+
+<!-- ══════════════════════ MOTHER PANEL: SANSKRIT GRAMMAR ══════════════════════ -->
+<div class="mother-panel" id="mother-panel-grammar">
+<div id="grammar-scope">
+  <div class="stage">
+    <div class="masthead">
+      <div class="eyebrow">व्याकरण-अभ्यासः</div>
+      <h1>Case &amp; Conjugation Drill</h1>
+      <p>Multiple-choice practice for Sanskrit vibhakti and verb endings</p>
+    </div>
+
+    <div class="leaf" id="leaf"></div>
+  </div>
+</div>
+</div>
+<!-- ══════════════════════ END MOTHER PANEL: SANSKRIT GRAMMAR ══════════════════════ -->
+
 <!-- ══════════════════════════════════════════════════════════════
      MODE SWITCHER
 ══════════════════════════════════════════════════════════════ -->
@@ -786,6 +1184,24 @@ function switchMode(mode) {
     document.getElementById('panel-' + m).classList.toggle('visible', m === mode);
     document.getElementById('btn-' + m).classList.toggle('active', m === mode);
   });
+}
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MOTHER MODE SWITCHER (Script  ⇄  Sanskrit Grammar)
+══════════════════════════════════════════════════════════════ -->
+<script>
+const MOTHER_MODES = ['script', 'grammar'];
+let currentMotherMode = 'script';
+
+function switchMotherMode(mode) {
+  currentMotherMode = mode;
+  MOTHER_MODES.forEach(m => {
+    document.getElementById('mother-panel-' + m).classList.toggle('visible', m === mode);
+    document.getElementById('mbtn-' + m).classList.toggle('active', m === mode);
+  });
+  // the script sub-mode bar only makes sense while in Script mode
+  document.getElementById('script-mode-bar').style.display = (mode === 'script') ? 'flex' : 'none';
 }
 </script>
 
@@ -2148,6 +2564,395 @@ window.sShuffleDeck = function() { sBuildQueue(true); sShowCard(); };
 sBuildTabs();
 sBuildQueue(true);
 sShowCard();
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════════════════
+     APP 3 SCRIPT – SANSKRIT GRAMMAR (cases + conjugations)
+══════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+/* ======================= DATA ======================= */
+
+const CASE_NAMES = [
+  {key:'nom',   label:'Nominative',   dev:'प्रथमा',   fn:'marks the subject of the sentence'},
+  {key:'acc',   label:'Accusative',   dev:'द्वितीया', fn:'marks the direct object'},
+  {key:'instr', label:'Instrumental', dev:'तृतीया',   fn:'means "by" or "with"'},
+  {key:'dat',   label:'Dative',       dev:'चतुर्थी',  fn:'means "to" or "for"'},
+  {key:'abl',   label:'Ablative',     dev:'पञ्चमी',   fn:'means "from"'},
+  {key:'gen',   label:'Genitive',     dev:'षष्ठी',    fn:'means "of" or possession'},
+  {key:'loc',   label:'Locative',     dev:'सप्तमी',   fn:'means "in", "on", or "at"'},
+  {key:'voc',   label:'Vocative',     dev:'सम्बोधन',  fn:'is used for direct address ("O ___!")'}
+];
+
+const CASE_SENTENCES = {
+  nom:   {sg:m=>`The <span class="target">${m}</span> is beautiful.`,        pl:m=>`The <span class="target">${m}s</span> are beautiful.`},
+  acc:   {sg:m=>`I see the <span class="target">${m}</span>.`,               pl:m=>`I see the <span class="target">${m}s</span>.`},
+  instr: {sg:m=>`He is pleased with the <span class="target">${m}</span>.`,  pl:m=>`He is pleased with the <span class="target">${m}s</span>.`},
+  dat:   {sg:m=>`I bring water for the <span class="target">${m}</span>.`,   pl:m=>`I bring water for the <span class="target">${m}s</span>.`},
+  abl:   {sg:m=>`He walks away from the <span class="target">${m}</span>.`,  pl:m=>`He walks away from the <span class="target">${m}s</span>.`},
+  gen:   {sg:m=>`This belongs to the <span class="target">${m}</span>.`,     pl:m=>`This belongs to the <span class="target">${m}s</span>.`},
+  loc:   {sg:m=>`The bee sits on the <span class="target">${m}</span>.`,     pl:m=>`The bees sit on the <span class="target">${m}s</span>.`},
+  voc:   {sg:m=>`O <span class="target">${m}</span>!`,                      pl:m=>`O <span class="target">${m}s</span>!`}
+};
+
+// Full Sanskrit sentences, built around whichever inflected form is correct.
+// Written word-separated (no sandhi merges) so the case ending stays visible.
+const CASE_SA = {
+  nom:   {sg:w=>`${w} अत्र अस्ति ।`,             pl:w=>`${w} अत्र सन्ति ।`},
+  acc:   {sg:w=>`अहम् ${w} पश्यामि ।`,            pl:w=>`अहम् ${w} पश्यामि ।`},
+  instr: {sg:w=>`सः ${w} तुष्यति ।`,              pl:w=>`सः ${w} तुष्यति ।`},
+  dat:   {sg:w=>`अहम् ${w} जलम् आनयामि ।`,        pl:w=>`अहम् ${w} जलम् आनयामि ।`},
+  abl:   {sg:w=>`सः ${w} गच्छति ।`,               pl:w=>`सः ${w} गच्छति ।`},
+  gen:   {sg:w=>`एतत् ${w} अस्ति ।`,              pl:w=>`एतत् ${w} अस्ति ।`},
+  loc:   {sg:w=>`भ्रमरः ${w} तिष्ठति ।`,          pl:w=>`भ्रमराः ${w} तिष्ठन्ति ।`},
+  voc:   {sg:w=>`हे ${w} !`,                     pl:w=>`हे ${w} !`}
+};
+
+const SANSKRIT_PRONOUNS = ['अहम्','त्वम्','सः','वयम्','यूयम्','ते'];
+
+// order matches CASE_NAMES: nom, acc, instr, dat, abl, gen, loc, voc
+const NOUNS = {
+  deva: {
+    meaning:'god', gender:'a-stem masculine',
+    sg: [["देवः","devaḥ"],["देवम्","devam"],["देवेन","devena"],["देवाय","devāya"],["देवात्","devāt"],["देवस्य","devasya"],["देवे","deve"],["देव","deva"]],
+    pl: [["देवाः","devāḥ"],["देवान्","devān"],["देवैः","devaiḥ"],["देवेभ्यः","devebhyaḥ"],["देवेभ्यः","devebhyaḥ"],["देवानाम्","devānām"],["देवेषु","deveṣu"],["देवाः","devāḥ"]]
+  },
+  phala: {
+    meaning:'fruit', gender:'a-stem neuter',
+    sg: [["फलम्","phalam"],["फलम्","phalam"],["फलेन","phalena"],["फलाय","phalāya"],["फलात्","phalāt"],["फलस्य","phalasya"],["फले","phale"],["फल","phala"]],
+    pl: [["फलानि","phalāni"],["फलानि","phalāni"],["फलैः","phalaiḥ"],["फलेभ्यः","phalebhyaḥ"],["फलेभ्यः","phalebhyaḥ"],["फलानाम्","phalānām"],["फलेषु","phaleṣu"],["फलानि","phalāni"]]
+  },
+  lata: {
+    meaning:'vine', gender:'ā-stem feminine',
+    sg: [["लता","latā"],["लताम्","latām"],["लतया","latayā"],["लतायै","latāyai"],["लतायाः","latāyāḥ"],["लतायाः","latāyāḥ"],["लतायाम्","latāyām"],["लते","late"]],
+    pl: [["लताः","latāḥ"],["लताः","latāḥ"],["लताभिः","latābhiḥ"],["लताभ्यः","latābhyaḥ"],["लताभ्यः","latābhyaḥ"],["लतानाम्","latānām"],["लतासु","latāsu"],["लताः","latāḥ"]]
+  }
+};
+
+const PERSON_LABELS = ['1st sg.','2nd sg.','3rd sg.','1st pl.','2nd pl.','3rd pl.'];
+const PRONOUNS = ['I','You','He','We','You all','They'];
+
+const TENSE_INFO = {
+  present:   {label:'Present',   dev:'लट्',  note:'a current action'},
+  imperfect: {label:'Past (imperfect)', dev:'लङ्', note:'a completed past action, marked by the augment अ- before the stem'},
+  future:    {label:'Future',    dev:'लृट्', note:'an action yet to happen, formed with -इष्य/-स्य before the endings'}
+};
+
+// order matches PERSON_LABELS: 1sg,2sg,3sg,1pl,2pl,3pl
+const VERBS = {
+  bhu: {
+    root:'भू', meaning:'become', context:' wise.',
+    saObj: p => p<3 ? 'बुद्धिमान्' : 'बुद्धिमन्तः',
+    en:{
+      present:['become','become','becomes','become','become','become'],
+      imperfect:['became','became','became','became','became','became'],
+      future:['will become','will become','will become','will become','will become','will become']
+    },
+    present:   [["भवामि","bhavāmi"],["भवसि","bhavasi"],["भवति","bhavati"],["भवामः","bhavāmaḥ"],["भवथ","bhavatha"],["भवन्ति","bhavanti"]],
+    imperfect: [["अभवम्","abhavam"],["अभवः","abhavaḥ"],["अभवत्","abhavat"],["अभवाम","abhavāma"],["अभवत","abhavata"],["अभवन्","abhavan"]],
+    future:    [["भविष्यामि","bhaviṣyāmi"],["भविष्यसि","bhaviṣyasi"],["भविष्यति","bhaviṣyati"],["भविष्यामः","bhaviṣyāmaḥ"],["भविष्यथ","bhaviṣyatha"],["भविष्यन्ति","bhaviṣyanti"]]
+  },
+  gam: {
+    root:'गम्', meaning:'go', context:' to the village.',
+    saObj: 'ग्रामम्',
+    en:{
+      present:['go','go','goes','go','go','go'],
+      imperfect:['went','went','went','went','went','went'],
+      future:['will go','will go','will go','will go','will go','will go']
+    },
+    present:   [["गच्छामि","gacchāmi"],["गच्छसि","gacchasi"],["गच्छति","gacchati"],["गच्छामः","gacchāmaḥ"],["गच्छथ","gacchatha"],["गच्छन्ति","gacchanti"]],
+    imperfect: [["अगच्छम्","agaccham"],["अगच्छः","agacchaḥ"],["अगच्छत्","agacchat"],["अगच्छाम","agacchāma"],["अगच्छत","agacchata"],["अगच्छन्","agacchan"]],
+    future:    [["गमिष्यामि","gamiṣyāmi"],["गमिष्यसि","gamiṣyasi"],["गमिष्यति","gamiṣyati"],["गमिष्यामः","gamiṣyāmaḥ"],["गमिष्यथ","gamiṣyatha"],["गमिष्यन्ति","gamiṣyanti"]]
+  },
+  path: {
+    root:'पठ्', meaning:'study / recite', context:' the book.',
+    saObj: 'पुस्तकम्',
+    en:{
+      present:['study','study','studies','study','study','study'],
+      imperfect:['studied','studied','studied','studied','studied','studied'],
+      future:['will study','will study','will study','will study','will study','will study']
+    },
+    present:   [["पठामि","paṭhāmi"],["पठसि","paṭhasi"],["पठति","paṭhati"],["पठामः","paṭhāmaḥ"],["पठथ","paṭhatha"],["पठन्ति","paṭhanti"]],
+    imperfect: [["अपठम्","apaṭham"],["अपठः","apaṭhaḥ"],["अपठत्","apaṭhat"],["अपठाम","apaṭhāma"],["अपठत","apaṭhata"],["अपठन्","apaṭhan"]],
+    future:    [["पठिष्यामि","paṭhiṣyāmi"],["पठिष्यसि","paṭhiṣyasi"],["पठिष्यति","paṭhiṣyati"],["पठिष्यामः","paṭhiṣyāmaḥ"],["पठिष्यथ","paṭhiṣyatha"],["पठिष्यन्ति","paṭhiṣyanti"]]
+  },
+  vad: {
+    root:'वद्', meaning:'speak', context:' the truth.',
+    saObj: 'सत्यम्',
+    en:{
+      present:['speak','speak','speaks','speak','speak','speak'],
+      imperfect:['spoke','spoke','spoke','spoke','spoke','spoke'],
+      future:['will speak','will speak','will speak','will speak','will speak','will speak']
+    },
+    present:   [["वदामि","vadāmi"],["वदसि","vadasi"],["वदति","vadati"],["वदामः","vadāmaḥ"],["वदथ","vadatha"],["वदन्ति","vadanti"]],
+    imperfect: [["अवदम्","avadam"],["अवदः","avadaḥ"],["अवदत्","avadat"],["अवदाम","avadāma"],["अवदत","avadata"],["अवदन्","avadan"]],
+    future:    [["वदिष्यामि","vadiṣyāmi"],["वदिष्यसि","vadiṣyasi"],["वदिष्यति","vadiṣyati"],["वदिष्यामः","vadiṣyāmaḥ"],["वदिष्यथ","vadiṣyatha"],["वदिष्यन्ति","vadiṣyanti"]]
+  },
+  likh: {
+    root:'लिख्', meaning:'write', context:' a letter.',
+    saObj: 'पत्रम्',
+    en:{
+      present:['write','write','writes','write','write','write'],
+      imperfect:['wrote','wrote','wrote','wrote','wrote','wrote'],
+      future:['will write','will write','will write','will write','will write','will write']
+    },
+    present:   [["लिखामि","likhāmi"],["लिखसि","likhasi"],["लिखति","likhati"],["लिखामः","likhāmaḥ"],["लिखथ","likhatha"],["लिखन्ति","likhanti"]],
+    imperfect: [["अलिखम्","alikham"],["अलिखः","alikhaḥ"],["अलिखत्","alikhat"],["अलिखाम","alikhāma"],["अलिखत","alikhata"],["अलिखन्","alikhan"]],
+    future:    [["लिखिष्यामि","likhiṣyāmi"],["लिखिष्यसि","likhiṣyasi"],["लिखिष्यति","likhiṣyati"],["लिखिष्यामः","likhiṣyāmaḥ"],["लिखिष्यथ","likhiṣyatha"],["लिखिष्यन्ति","likhiṣyanti"]]
+  }
+};
+
+const DEV_DIGITS = ['०','१','२','३','४','५','६','७','८','९'];
+function toDevNum(n){ return String(n).split('').map(d=>DEV_DIGITS[+d]).join(''); }
+
+/* ======================= QUESTION GENERATION ======================= */
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function buildCasePool(){
+  const pool = [];
+  Object.keys(NOUNS).forEach(nounKey=>{
+    const noun = NOUNS[nounKey];
+    ['sg','pl'].forEach(num=>{
+      CASE_NAMES.forEach((c,ci)=>{
+        const correct = noun[num][ci];
+        // gather candidate distractors: all forms of this noun/number except this case index, deduped by text
+        const seen = new Set([correct[0]]);
+        const candidates = [];
+        CASE_NAMES.forEach((c2,ci2)=>{
+          if(ci2===ci) return;
+          const f = noun[num][ci2];
+          if(!seen.has(f[0])){ seen.add(f[0]); candidates.push(f); }
+        });
+        const distractors = shuffle(candidates).slice(0,3);
+        if(distractors.length<3) return; // safety skip if not enough unique distractors
+        const options = shuffle([correct, ...distractors]);
+        pool.push({
+          type:'case',
+          prompt: CASE_SENTENCES[c.key][num](noun.meaning),
+          instruction: `Choose the Sanskrit form of "${noun.meaning}" (${num==='sg'?'singular':'plural'}) that fits this sentence.`,
+          correct: correct,
+          options: options,
+          sa: CASE_SA[c.key][num](correct[0]),
+          explain: `<b>${correct[0]}</b> (${correct[1]}) is the <b>${num==='sg'?'singular':'plural'} ${c.label}</b> (${c.dev}) of <b>${nounKey==='lata'?'लता':nounKey==='deva'?'देव':'फल'}</b> — this case ${c.fn}.`
+        });
+      });
+    });
+  });
+  return pool;
+}
+
+function buildVerbPool(){
+  const pool = [];
+  Object.keys(VERBS).forEach(vKey=>{
+    const v = VERBS[vKey];
+    ['present','imperfect','future'].forEach(tense=>{
+      for(let p=0;p<6;p++){
+        const correct = v[tense][p];
+        const seen = new Set([correct[0]]);
+        const candidates = [];
+        ['present','imperfect','future'].forEach(t2=>{
+          for(let p2=0;p2<6;p2++){
+            if(t2===tense && p2===p) return;
+            const f = v[t2][p2];
+            if(!seen.has(f[0])){ seen.add(f[0]); candidates.push(f); }
+          }
+        });
+        const distractors = shuffle(candidates).slice(0,3);
+        if(distractors.length<3) continue;
+        const options = shuffle([correct, ...distractors]);
+        const sentence = `${PRONOUNS[p]} <span class="target">${v.en[tense][p]}</span>${v.context}`;
+        const objWord = typeof v.saObj === 'function' ? v.saObj(p) : v.saObj;
+        const saSentence = `${SANSKRIT_PRONOUNS[p]} ${objWord} ${correct[0]} ।`;
+        pool.push({
+          type:'verb',
+          prompt: sentence,
+          instruction: `Choose the Sanskrit form of "${v.meaning}" (root ${v.root}) for this sentence.`,
+          correct: correct,
+          options: options,
+          sa: saSentence,
+          explain: `<b>${correct[0]}</b> (${correct[1]}) is the <b>${PERSON_LABELS[p]}, ${TENSE_INFO[tense].label}</b> (${TENSE_INFO[tense].dev}) form of <b>${v.root}</b> "${v.meaning}" — ${TENSE_INFO[tense].note}.`
+        });
+      }
+    });
+  });
+  return pool;
+}
+
+const CASE_POOL = buildCasePool();
+const VERB_POOL = buildVerbPool();
+
+/* ======================= APP STATE / RENDER ======================= */
+
+const ROUND_LEN = 12;
+let state = null;
+const leaf = document.getElementById('leaf');
+
+function startRound(mode){
+  let pool;
+  if(mode==='cases') pool = shuffle(CASE_POOL).slice(0,ROUND_LEN);
+  else if(mode==='verbs') pool = shuffle(VERB_POOL).slice(0,ROUND_LEN);
+  else pool = shuffle(shuffle(CASE_POOL).slice(0,Math.ceil(ROUND_LEN/2)).concat(shuffle(VERB_POOL).slice(0,Math.floor(ROUND_LEN/2))));
+
+  state = { mode, pool, index:0, score:0, answered:false };
+  renderQuestion();
+}
+
+function renderModeSelect(){
+  leaf.innerHTML = `
+    <div class="modes">
+      <button class="mode-card" data-mode="cases">
+        <div class="mtitle"><span class="dev">विभक्ति</span> Cases</div>
+        <div class="mdesc">See an English sentence, identify what role the underlined noun plays, and pick its correctly-inflected Sanskrit form (deva, phala, latā).</div>
+      </button>
+      <button class="mode-card" data-mode="verbs">
+        <div class="mtitle"><span class="dev">धातु</span> Conjugations</div>
+        <div class="mdesc">Present, past, and future forms of five class-1 verbs (bhū, gam, paṭh, vad, likh) across all persons and numbers.</div>
+      </button>
+      <button class="mode-card" data-mode="mixed">
+        <div class="mtitle"><span class="dev">मिश्रित</span> Mixed practice</div>
+        <div class="mdesc">A shuffled round combining both cases and conjugations — good once each feels comfortable on its own.</div>
+      </button>
+    </div>
+  `;
+  leaf.querySelectorAll('.mode-card').forEach(btn=>{
+    btn.addEventListener('click',()=>startRound(btn.dataset.mode));
+  });
+}
+
+function renderBeads(){
+  const total = state.pool.length;
+  let html = '<div class="beads">';
+  for(let i=0;i<total;i++){
+    const done = i < state.index;
+    const current = i === state.index;
+    html += `<div class="bead-wrap">`;
+    if(i>0) html += `<div class="cord"></div>`;
+    html += `<div class="bead ${done?'done':''} ${current?'current':''}">${toDevNum(i+1)}</div>`;
+    html += `</div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderQuestion(){
+  const q = state.pool[state.index];
+  const tag = q.type==='case' ? 'विभक्ति · Case' : 'धातु · Conjugation';
+
+  leaf.innerHTML = `
+    ${renderBeads()}
+    <div class="q-top">
+      <span class="q-tag">${tag}</span>
+      <span class="score-pill">Score: ${state.score} / ${state.index}</span>
+    </div>
+    <div class="sentence">${q.prompt}</div>
+    <div class="instruction">${q.instruction}</div>
+    <button class="sa-toggle" id="saToggle">☘ Show Sanskrit sentence</button>
+    <div class="sa-panel" id="saPanel">
+      <div class="sa-text">${q.sa}</div>
+      <div class="sa-note">written without sandhi, so the ending stays visible</div>
+    </div>
+    <div class="options" id="options">
+      ${q.options.map((opt,i)=>`
+        <button class="opt" data-i="${i}">
+          <span class="left">
+            <span class="dev">${opt[0]}</span>
+            <span class="tr">${opt[1]}</span>
+          </span>
+          <span class="mark"></span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nextbar" id="nextbar"></div>
+    <button class="back-link" id="backlink">← choose a different mode</button>
+  `;
+
+  document.getElementById('backlink').addEventListener('click',renderModeSelect);
+
+  const saToggle = document.getElementById('saToggle');
+  const saPanel = document.getElementById('saPanel');
+  saToggle.addEventListener('click',()=>{
+    const open = saPanel.classList.toggle('open');
+    saToggle.textContent = open ? '☘ Hide Sanskrit sentence' : '☘ Show Sanskrit sentence';
+  });
+
+  const optsEl = document.getElementById('options');
+  optsEl.querySelectorAll('.opt').forEach(btn=>{
+    btn.addEventListener('click',()=>selectOption(q, btn, optsEl));
+  });
+}
+
+function selectOption(q, btn, optsEl){
+  if(state.answered) return;
+  state.answered = true;
+  const chosenIdx = +btn.dataset.i;
+  const chosen = q.options[chosenIdx];
+  const isCorrect = chosen[0] === q.correct[0];
+  if(isCorrect) state.score++;
+
+  optsEl.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled = true;
+    const opt = q.options[i];
+    if(opt[0]===q.correct[0]){
+      b.classList.add('correct');
+      b.querySelector('.mark').textContent = '✓';
+    } else if(i===chosenIdx){
+      b.classList.add('wrong');
+      b.querySelector('.mark').textContent = '✗';
+    }
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (isCorrect ? 'good' : 'bad');
+  fb.innerHTML = (isCorrect ? '<b>साधु!</b> Correct. ' : 'Not quite. ') + q.explain;
+
+  document.getElementById('score-refresh-noop'); // no-op, keeps structure simple
+  document.querySelector('.score-pill').textContent = `Score: ${state.score} / ${state.index+1}`;
+
+  const nextbar = document.getElementById('nextbar');
+  const isLast = state.index === state.pool.length - 1;
+  nextbar.innerHTML = `<button class="btn" id="nextbtn">${isLast ? 'See results' : 'Next question →'}</button>`;
+  document.getElementById('nextbtn').addEventListener('click',()=>{
+    if(isLast){ renderResults(); }
+    else { state.index++; state.answered=false; renderQuestion(); }
+  });
+}
+
+function renderResults(){
+  const total = state.pool.length;
+  const pct = Math.round((state.score/total)*100);
+  let verdict;
+  if(pct===100) verdict = 'Perfect round — every ending, exactly right.';
+  else if(pct>=80) verdict = 'Strong grasp of these patterns. A little more repetition and they will be automatic.';
+  else if(pct>=50) verdict = 'Good progress — the patterns are forming. Worth another round on the same mode.';
+  else verdict = 'These endings take a lot of repetition to stick — that is completely normal. Try the same mode again.';
+
+  leaf.innerHTML = `
+    <div class="results">
+      <div class="q-tag">Round complete</div>
+      <div class="big">${state.score} / ${total}</div>
+      <div class="verdict">${verdict}</div>
+      <div class="results-actions">
+        <button class="btn" id="again">Play this mode again</button>
+        <button class="btn ghost" id="switch">Choose a different mode</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('again').addEventListener('click',()=>startRound(state.mode));
+  document.getElementById('switch').addEventListener('click',renderModeSelect);
+}
+
+renderModeSelect();
+
 })();
 </script>
 </body>
