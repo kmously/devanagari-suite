@@ -813,6 +813,66 @@ body {
   margin-bottom:14px;
 }
 
+.eng-toggle-row{
+  display:flex;
+  justify-content:flex-end;
+  margin-bottom:8px;
+}
+.eng-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  color:var(--ink-2);
+  cursor:pointer;
+  user-select:none;
+}
+.eng-toggle-track{
+  width:32px; height:18px; border-radius:999px;
+  background:var(--surface-1); border:0.5px solid var(--border-strong);
+  position:relative; transition:background .2s; flex-shrink:0;
+}
+.eng-toggle-track.on{ background:var(--saffron); border-color:var(--saffron); }
+.eng-toggle-thumb{
+  width:12px; height:12px; border-radius:50%;
+  background:var(--ink-2); position:absolute;
+  top:2px; left:2px; transition:left .2s, background .2s;
+}
+.eng-toggle-track.on .eng-toggle-thumb{ left:16px; background:#fff; }
+
+/* ---------- English on/off visibility ----------
+   Both language variants of a piece of content are rendered into the DOM
+   up front; the toggle only ever flips a class on the quiz shell, and CSS
+   decides what's visible. Nothing gets rebuilt or re-rendered.
+
+   .eng-only   — English-exclusive content (instruction line, transliterations,
+                 the "· Case"/"· Conjugation" tag suffix, the Sanskrit-sentence
+                 reveal). Hidden once .eng-off is set; no rule needed for the
+                 "on" state since it just falls back to its natural display.
+   .sentence-deva / .fb-deva — the Devanagari-only counterparts to the English
+                 sentence and feedback. Hidden by default, shown once .eng-off
+                 is set. Kept as explicit pairs (rather than a generic
+                 ".deva-only" utility) because each needs a different display
+                 value (block vs inline) to look right when revealed. */
+.eng-off .eng-only{ display:none; }
+
+.sentence.sentence-deva{
+  display:none;
+  font-family:"Noto Serif Devanagari","Noto Sans Devanagari","Mangal",serif;
+  font-size:clamp(22px,5.6vw,28px);
+  font-weight:500;
+  line-height:1.7;
+}
+.eng-off .sentence.sentence-deva{ display:block; }
+.sentence .blank{
+  color:var(--saffron);
+  border-bottom:2px solid var(--saffron);
+  padding:0 6px;
+}
+
+.fb-deva{ display:none; }
+.eng-off .fb-deva{ display:inline; }
+
 .sa-toggle{
   display:inline-flex;
   align-items:center;
@@ -2872,6 +2932,7 @@ const VERB_POOL = buildVerbPool(); // unaffected by filters, built once as befor
 
 const ROUND_LEN = 12;
 let state = null;
+let englishOn = true; // global display toggle: can be flipped mid-question, persists across questions/rounds
 const leaf = document.getElementById('leaf');
 
 // Fills a round to ROUND_LEN questions. If the filtered pool has fewer
@@ -3019,29 +3080,48 @@ function renderBeads(){
   return html;
 }
 
+// Builds the Devanagari-only question sentence: the full Sanskrit sentence
+// (q.sa) with the correct inflected form replaced by a blank. Used whenever
+// English is switched off.
+function blankedSentence(q){
+  return q.sa.replace(q.correct[0], '<span class="blank">_____</span>');
+}
+
 function renderQuestion(){
   const q = state.pool[state.index];
-  const tag = q.type==='case' ? 'विभक्ति · Case' : 'धातु · Conjugation';
+  const tagDeva = q.type==='case' ? 'विभक्ति' : 'धातु';
+  const tagEn = q.type==='case' ? ' · Case' : ' · Conjugation';
+
+  leaf.classList.toggle('eng-off', !englishOn);
 
   leaf.innerHTML = `
     ${renderBeads()}
+    <div class="eng-toggle-row">
+      <label class="eng-toggle" id="engToggle">
+        <span>English</span>
+        <span class="eng-toggle-track ${englishOn?'on':''}" id="engToggleTrack"><span class="eng-toggle-thumb"></span></span>
+      </label>
+    </div>
     <div class="q-top">
-      <span class="q-tag">${tag}</span>
+      <span class="q-tag">${tagDeva}<span class="eng-only">${tagEn}</span></span>
       <span class="score-pill">Score: ${state.score} / ${state.index}</span>
     </div>
-    <div class="sentence">${q.prompt}</div>
-    <div class="instruction">${q.instruction}</div>
-    <button class="sa-toggle" id="saToggle">☘ Show Sanskrit sentence</button>
-    <div class="sa-panel" id="saPanel">
-      <div class="sa-text">${q.sa}</div>
-      <div class="sa-note">written without sandhi, so the ending stays visible</div>
+    <div class="sentence sentence-en eng-only">${q.prompt}</div>
+    <div class="sentence sentence-deva">${blankedSentence(q)}</div>
+    <div class="instruction eng-only">${q.instruction}</div>
+    <div class="eng-only">
+      <button class="sa-toggle" id="saToggle">☘ Show Sanskrit sentence</button>
+      <div class="sa-panel" id="saPanel">
+        <div class="sa-text">${q.sa}</div>
+        <div class="sa-note">written without sandhi, so the ending stays visible</div>
+      </div>
     </div>
     <div class="options" id="options">
       ${q.options.map((opt,i)=>`
         <button class="opt" data-i="${i}">
           <span class="left">
             <span class="dev">${opt[0]}</span>
-            <span class="tr">${opt[1]}</span>
+            <span class="tr eng-only">${opt[1]}</span>
           </span>
           <span class="mark"></span>
         </button>
@@ -3053,6 +3133,12 @@ function renderQuestion(){
   `;
 
   document.getElementById('backlink').addEventListener('click',renderModeSelect);
+
+  document.getElementById('engToggle').addEventListener('click',()=>{
+    englishOn = !englishOn;
+    leaf.classList.toggle('eng-off', !englishOn);
+    document.getElementById('engToggleTrack').classList.toggle('on', englishOn);
+  });
 
   const saToggle = document.getElementById('saToggle');
   const saPanel = document.getElementById('saPanel');
@@ -3089,7 +3175,9 @@ function selectOption(q, btn, optsEl){
 
   const fb = document.getElementById('feedback');
   fb.className = 'feedback show ' + (isCorrect ? 'good' : 'bad');
-  fb.innerHTML = (isCorrect ? '<b>साधु!</b> Correct. ' : 'Not quite. ') + q.explain;
+  const fbEn = (isCorrect ? '<b>साधु!</b> Correct. ' : 'Not quite. ') + q.explain;
+  const fbDeva = isCorrect ? '<b>साधु!</b>' : '<b>अशुद्धम्।</b>';
+  fb.innerHTML = `<span class="fb-en eng-only">${fbEn}</span><span class="fb-deva">${fbDeva}</span>`;
 
   document.querySelector('.score-pill').textContent = `Score: ${state.score} / ${state.index+1}`;
 
