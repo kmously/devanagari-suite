@@ -2679,20 +2679,39 @@ const CASE_SENTENCES = {
   voc:   {sg:m=>`O <span class="target">${m}</span>!`,                           du:m=>`O <span class="target">${m}s</span> (both of you)!`,                 pl:m=>`O <span class="target">${m}s</span>!`}
 };
 
+// शुभ (śubha, "beautiful / lovely") — a regular a-stem/ā-stem adjective with
+// no r/ṣ sounds in it, so it declines with the exact same endings as
+// deva/phala/lata with no extra sandhi surprises. Used only in the
+// nominative sentences below, where it needs to agree in gender, number,
+// and case with whichever noun is being tested.
+const ADJ_SUBHA = {
+  m: {sg:['शुभः','शुभम्','शुभेन','शुभाय','शुभात्','शुभस्य','शुभे','शुभ'],
+      du:['शुभौ','शुभौ','शुभाभ्याम्','शुभाभ्याम्','शुभाभ्याम्','शुभयोः','शुभयोः','शुभौ'],
+      pl:['शुभाः','शुभान्','शुभैः','शुभेभ्यः','शुभेभ्यः','शुभानाम्','शुभेषु','शुभाः']},
+  n: {sg:['शुभम्','शुभम्','शुभेन','शुभाय','शुभात्','शुभस्य','शुभे','शुभ'],
+      du:['शुभे','शुभे','शुभाभ्याम्','शुभाभ्याम्','शुभाभ्याम्','शुभयोः','शुभयोः','शुभे'],
+      pl:['शुभानि','शुभानि','शुभैः','शुभेभ्यः','शुभेभ्यः','शुभानाम्','शुभेषु','शुभानि']},
+  f: {sg:['शुभा','शुभाम्','शुभया','शुभायै','शुभायाः','शुभायाः','शुभायाम्','शुभे'],
+      du:['शुभे','शुभे','शुभाभ्याम्','शुभाभ्याम्','शुभाभ्याम्','शुभयोः','शुभयोः','शुभे'],
+      pl:['शुभाः','शुभाः','शुभाभिः','शुभाभ्यः','शुभाभ्यः','शुभानाम्','शुभासु','शुभाः']}
+};
+
 // Full Sanskrit sentences, built around whichever inflected form is correct.
 // Written word-separated (no sandhi merges) so the case ending stays visible.
-// The verb only needs to agree with the SUBJECT's number, which stays fixed
-// per case except in the nominative (where the target noun IS the subject)
-// and the locative (where the original sg/pl pair also varies the subject
-// for a natural-sounding English pairing).
+// These are now true translations of the matching CASE_SENTENCES prompt
+// above (not just same-case example sentences) — nom takes a second
+// argument (the noun's gender) so its adjective शुभ can agree correctly,
+// since "is/are beautiful" is the one prompt that actually needs an
+// agreeing adjective. The other cases' functions still only take the word
+// itself; JS just ignores the extra gender argument they're passed.
 const CASE_SA = {
-  nom:   {sg:w=>`${w} अत्र अस्ति ।`,             du:w=>`${w} अत्र स्तः ।`,               pl:w=>`${w} अत्र सन्ति ।`},
+  nom:   {sg:(w,g)=>`${w} ${ADJ_SUBHA[g].sg[0]} अस्ति ।`,   du:(w,g)=>`${w} ${ADJ_SUBHA[g].du[0]} स्तः ।`,   pl:(w,g)=>`${w} ${ADJ_SUBHA[g].pl[0]} सन्ति ।`},
   acc:   {sg:w=>`अहम् ${w} पश्यामि ।`,            du:w=>`अहम् ${w} पश्यामि ।`,             pl:w=>`अहम् ${w} पश्यामि ।`},
   instr: {sg:w=>`सः ${w} तुष्यति ।`,              du:w=>`सः ${w} तुष्यति ।`,               pl:w=>`सः ${w} तुष्यति ।`},
   dat:   {sg:w=>`अहम् ${w} जलम् आनयामि ।`,        du:w=>`अहम् ${w} जलम् आनयामि ।`,         pl:w=>`अहम् ${w} जलम् आनयामि ।`},
   abl:   {sg:w=>`सः ${w} गच्छति ।`,               du:w=>`सः ${w} गच्छति ।`,                pl:w=>`सः ${w} गच्छति ।`},
   gen:   {sg:w=>`एतत् ${w} अस्ति ।`,              du:w=>`एतत् ${w} अस्ति ।`,               pl:w=>`एतत् ${w} अस्ति ।`},
-  loc:   {sg:w=>`भ्रमरः ${w} तिष्ठति ।`,          du:w=>`भ्रमरः ${w} तिष्ठति ।`,           pl:w=>`भ्रमराः ${w} तिष्ठन्ति ।`},
+  loc:   {sg:w=>`भ्रमरः ${w} आस्ते ।`,             du:w=>`भ्रमरः ${w} आस्ते ।`,              pl:w=>`भ्रमराः ${w} आसते ।`},
   voc:   {sg:w=>`हे ${w} !`,                     du:w=>`हे ${w} !`,                       pl:w=>`हे ${w} !`}
 };
 
@@ -2880,7 +2899,7 @@ function buildCasePool(f){
           instruction: `Choose the Sanskrit form of "${noun.meaning}" (${numLabel}) that fits this sentence.`,
           correct: correct,
           options: options,
-          sa: CASE_SA[c.key][num](correct[0]),
+          sa: CASE_SA[c.key][num](correct[0], noun.gender),
           explain: `<b>${correct[0]}</b> (${correct[1]}) is the <b>${numLabel} ${c.label}</b> (${c.dev}) of <b>${noun.citation}</b> — this case ${c.fn}.`
         });
       });
